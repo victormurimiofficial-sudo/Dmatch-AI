@@ -93,7 +93,7 @@ export default function App() {
   ,[signals]);
   useEffect(()=>{openSignalSymbolsRef.current=new Set(signals.filter(s=>s.status==="OPEN").map(s=>s.symbol));signals.forEach(s=>{lastSignalAtRef.current[s.symbol]=Math.max(lastSignalAtRef.current[s.symbol]??0,s.createdAt);});},[signals]);
   useEffect(()=>{
-    if(!loggedIn)return;
+    if(!loggedIn||!accessGranted)return;
     const feed=new DerivFeed({onState:setConnection,onMarkets:setMarkets,onTick:(symbol,tick)=>{
       if(!Number.isFinite(tick.quote)||!Number.isFinite(tick.epoch))return;
       const allTicks=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch);const history=allTicks.filter(t=>t.historical).slice(-100);const live=allTicks.filter(t=>!t.historical).slice(-160);const next=[...history,...live].sort((a,b)=>a.epoch-b.epoch);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
