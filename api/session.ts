@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { credentialsConfigured, noStore, readSession } from "./_auth";
+import { credentialsConfigured, noStore, readSession } from "../server/auth";
 export default function handler(req: VercelRequest, res: VercelResponse) {
   noStore(res);
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed." });
