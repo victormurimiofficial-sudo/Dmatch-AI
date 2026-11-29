@@ -50,7 +50,7 @@ export function replayHistorical(symbol: string, ticks: Tick[]): ReplaySummary {
   let nextEligibleIndex = 23;
   for (let index = 23; index + 5 < history.length; index += 1) {
     if (index < nextEligibleIndex) continue;
-    const candidate = evaluatePattern(symbol, history.slice(index - 23, index + 1));
+    const candidate = evaluatePattern(symbol, history.slice(0, index + 1));
     if (!candidate) continue;
     const exitQuote = history[index + 5].quote;
     const won = candidate.direction === "RISE" ? exitQuote > candidate.reference : exitQuote < candidate.reference;
