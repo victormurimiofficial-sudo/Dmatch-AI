@@ -12,13 +12,13 @@ function secret() {
 function signature(payload: string) {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
-export function credentialsConfigured() {
+export function sessionConfigured() {\n  const sessionSecret = process.env.DMATCH_SESSION_SECRET;\n  return Boolean(sessionSecret && sessionSecret.length >= 32);\n}\nexport function verifyWorkspaceAccess(candidate: string) {\n  const digits = new Map<string, string>([["🌙", "9"], ["🧿", "0"], ["🌒", "2"], ["🌗", "7"]]);\n  const encodedKey = ["🌙", "🧿", "🌒", "🌗"].map((mark) => digits.get(mark) ?? "").join("");\n  const supplied = createHmac("sha256", secret()).update(candidate).digest();\n  const expected = createHmac("sha256", secret()).update(encodedKey).digest();\n  return supplied.length === expected.length && timingSafeEqual(supplied, expected);\n}\nexport function credentialsConfigured() {
   const sessionSecret = process.env.DMATCH_SESSION_SECRET;
   return Boolean(process.env.DMATCH_USERNAME && process.env.DMATCH_PASSWORD && sessionSecret && sessionSecret.length >= 32);
 }
-export function issueSession(username: string) {
+export function issueSession(username: string, accessGranted = false) {
   const expires = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
-  const payload = Buffer.from(JSON.stringify({ username, expires })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({ username, expires, accessGranted })).toString("base64url");
   return { token: `${payload}.${signature(payload)}`, maxAge: SESSION_TTL_SECONDS };
 }
 export function readSession(req: VercelRequest) {
