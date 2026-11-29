@@ -41,7 +41,7 @@ The login is backed by Vercel serverless API routes and an HTTP-only, Secure, Sa
 
 - `DMATCH_USERNAME` — the private workspace username.
 - `DMATCH_PASSWORD` — a long, unique password. Keep it in Vercel only; never commit it.
-- `DMATCH_SESSION_SECRET` — a cryptographically random secret of at least 32 characters. Keep it private and rotate it if exposed.
+- `DMATCH_SESSION_SECRET` — a cryptographically random secret of at least 32 characters. Generate one with `openssl rand -base64 48`; keep it private and rotate it if exposed.
 
 Redeploy after adding or changing environment variables. Without these values, the login intentionally stays closed. The API includes a per-instance failed-login throttle; add Vercel Firewall / edge rate limiting for stronger distributed protection. The current single-workspace account is not a multi-user identity system.
 
