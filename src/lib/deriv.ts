@@ -40,7 +40,7 @@ export class DerivFeed {
     } catch { this.listeners.onState("error"); this.scheduleReconnect(); }
   }
   private requestMarkets() {
-    this.send({ active_symbols: "brief", product_type: "basic" });
+    this.send({ active_symbols: "brief" });
     // The public feed can be used without an account. Known symbols remain selectable
     // if symbol discovery is temporarily unavailable.
     window.setTimeout(() => { if (!this.stopped && !this.discovered) this.listeners.onMarkets(FALLBACK_MARKETS); }, 1800);
