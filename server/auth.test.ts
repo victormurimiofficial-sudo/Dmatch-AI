@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createHmac } from "node:crypto";
 import type { VercelRequest } from "@vercel/node";
 import { credentialsConfigured, issueSession, readSession, verifyWorkspaceAccess } from "./auth";
 
-const keys = ["DMATCH_USERNAME", "DMATCH_PASSWORD", "DMATCH_SESSION_SECRET"] as const;
+const keys = ["DMATCH_USERNAME", "DMATCH_PASSWORD", "DMATCH_SESSION_SECRET", "DMATCH_ACCESS_KEY_HASH"] as const;
 const original = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
 
 function requestWithCookie(token: string) {
@@ -59,8 +60,10 @@ describe("workspace session security", () => {
   });
 
   it("verifies the private workspace key on the server", () => {
-    process.env.DMATCH_SESSION_SECRET = "a-long-random-session-secret-value-123456";
-    expect(verifyWorkspaceAccess("9027")).toBe(true);
-    expect(verifyWorkspaceAccess("9028")).toBe(false);
+    const sessionSecret = "a-long-random-session-secret-value-123456";
+    process.env.DMATCH_SESSION_SECRET = sessionSecret;
+    process.env.DMATCH_ACCESS_KEY_HASH = createHmac("sha256", sessionSecret).update("test-access-key").digest("hex");
+    expect(verifyWorkspaceAccess("test-access-key")).toBe(true);
+    expect(verifyWorkspaceAccess("wrong-access-key")).toBe(false);
   });
 });
