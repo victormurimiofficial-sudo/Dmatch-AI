@@ -38,10 +38,10 @@ export default function App() {
     const feed=new DerivFeed({onState:setConnection,onMarkets:setMarkets,onTick:(symbol,tick)=>{
       if(!Number.isFinite(tick.quote)||!Number.isFinite(tick.epoch))return;
       const next=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch).slice(-160);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
-      if(tick.historical || !scanningRef.current)return;
-      const candidate=evaluatePattern(symbol,next);
+      if(tick.historical)return;
+      const candidate=scanningRef.current?evaluatePattern(symbol,next):null;
       if(candidate&&!signalKeys.current.has(candidate.id)){signalKeys.current.add(candidate.id);setSignals(old=>[candidate,...old].slice(0,80));}
-      setSignals(old=>old.map(s=>{if(s.symbol!==symbol||s.status!=="OPEN")return s;const history=next.filter(t=>t.epoch>Math.floor(s.createdAt/1000));if(history.length<5)return s;const exit=history[4].quote;const won=s.direction==="RISE"?exit>s.reference:exit<s.reference;return {...s,exit,status:won?"WON":"LOST"};}));
+      setSignals(old=>old.map(s=>{if(s.symbol!==symbol||s.status!=="OPEN"||s.id===candidate?.id)return s;const observed=(s.observedTicks??0)+1;if(observed<5)return {...s,observedTicks:observed};const won=s.direction==="RISE"?tick.quote>s.reference:tick.quote<s.reference;return {...s,observedTicks:observed,exit:tick.quote,status:won?"WON":"LOST"};}));
     }});
     feedRef.current=feed;feed.connect();return()=>{feed.disconnect();feedRef.current=null;};
   },[loggedIn]);
