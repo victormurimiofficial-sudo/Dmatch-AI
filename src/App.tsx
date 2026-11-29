@@ -104,7 +104,7 @@ export default function App() {
     }});
     feedRef.current=feed;feed.connect();return()=>{feed.disconnect();feedRef.current=null;};
   },[loggedIn]);
-  useEffect(()=>{if(!loggedIn||connection!=="connected")return;feedRef.current?.setSubscriptions(watchSymbols);},[loggedIn,connection,watchSymbols]);
+  useEffect(()=>{if(!loggedIn||!accessGranted||connection!=="connected")return;feedRef.current?.setSubscriptions(watchSymbols);},[loggedIn,accessGranted,connection,watchSymbols]);
   const selectedMarket=markets.find(m=>m.symbol===selected)??markets[0];const selectedTicks=ticks[selected]??[];
   const replay=useMemo(()=>replayHistorical(selected,selectedTicks.filter(t=>t.historical)),[selected,selectedTicks]);
   const current=selectedTicks.at(-1)?.quote;const previous=selectedTicks.at(-2)?.quote;
