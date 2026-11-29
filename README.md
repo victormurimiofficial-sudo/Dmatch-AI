@@ -16,6 +16,8 @@ npm install
 npm run dev
 ```
 
+`npm run dev` starts the Vite frontend. To exercise the Vercel API routes and secure login locally, link the project with the Vercel CLI, add the three environment variables from `.env.example`, then run `npx vercel dev`.
+
 Build, type-check the browser and server code, test, and preview:
 
 ```bash
