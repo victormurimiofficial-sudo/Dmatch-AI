@@ -14,7 +14,7 @@ A premium, installable Deriv synthetic-market intelligence workspace.
 The scanner is configured around 13 core Volatility instruments:
 
 - Standard: `R_10`, `R_25`, `R_50`, `R_75`, `R_100`
-- One-second: `1HZ10V`, `1HZ25V`, `1HZ50V`, `1HZ75V`, `1HZ100V`, `1HZ150V`, `1HZ200V`, `1HZ250V`
+- One-second: `1HZ10V`, `1HZ25V`, `1HZ50V`, `1HZ75V`, `1HZ100V`, `1HZ90V`, `1HZ150V`, `1HZ250V`
 
 The app discovers the supported instruments from Deriv's public market feed and monitors the available members of this configured set. It loads historical ticks and subscribes to live quotes for the active watchlist.
 
