@@ -37,7 +37,8 @@ describe("workspace session security", () => {
     process.env.DMATCH_USERNAME = "workspace-owner";
     process.env.DMATCH_SESSION_SECRET = "a-long-random-session-secret-value-123456";
     const session = issueSession("workspace-owner");
-    const altered = session.token.slice(0, -1) + (session.token.endsWith("a") ? "b" : "a");
+    const [payload, signature] = session.token.split(".");
+    const altered = `${payload}.${signature[0] === "a" ? "b" : "a"}${signature.slice(1)}`;
     expect(readSession(requestWithCookie(altered))).toBeNull();
   });
 
