@@ -31,9 +31,17 @@ npm run preview
 - Signal outcomes are observed over the next five live ticks. The sample win rate is calculated from settled observations only.
 - No prefilled market quotes, signals, or performance statistics.
 
-## Production requirements
+## Secure workspace login
 
-The current sign-in screen is a client-side prototype gate and is **not secure authentication**. Before public release, implement server-side identity, password hashing, session management, rate limiting, and protected routes. Add automated tests for market-data parsing, reconnect behaviour, signal evaluation, and outcome settlement. Validate Deriv request/response shapes against the current API documentation before production use.
+The login is backed by Vercel serverless API routes and an HTTP-only, Secure, SameSite=Strict signed session cookie. Configure these environment variables in Vercel Project Settings → Environment Variables for every deployment environment:
+
+- `DMATCH_USERNAME` — the private workspace username.
+- `DMATCH_PASSWORD` — a long, unique password. Keep it in Vercel only; never commit it.
+- `DMATCH_SESSION_SECRET` — a cryptographically random secret of at least 32 characters. Keep it private and rotate it if exposed.
+
+Redeploy after adding or changing environment variables. Without these values, the login intentionally stays closed. The API includes a per-instance failed-login throttle; add Vercel Firewall / edge rate limiting for stronger distributed protection. The current single-workspace account is not a multi-user identity system.
+
+Add automated tests for authentication, market-data parsing, reconnect behaviour, signal evaluation, and outcome settlement. Validate Deriv request/response shapes against the current API documentation before production use.
 
 The scanner score is a heuristic ranking, not a calibrated probability of winning and not a promise of trading performance. Historical backtesting and forward testing are required before relying on it.
 
