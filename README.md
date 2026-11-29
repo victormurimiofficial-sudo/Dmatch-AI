@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-Build, test and preview:
+Build, type-check the browser and server code, test, and preview:
 
 ```bash
 npm run build
