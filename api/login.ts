@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { credentialsConfigured, issueSession, noStore, setSessionCookie } from "./_auth";
+import { credentialsConfigured, issueSession, noStore, setSessionCookie } from "../server/auth";
 
 const attempts = new Map<string, { count: number; resetAt: number }>();
 export default function handler(req: VercelRequest, res: VercelResponse) {
