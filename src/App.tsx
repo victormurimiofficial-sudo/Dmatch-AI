@@ -29,20 +29,21 @@ export default function App() {
   const [query,setQuery]=useState("");
   const [mobileMenu,setMobileMenu]=useState(false);
   const feedRef=useRef<DerivFeed|null>(null); const tickRef=useRef<Record<string,Tick[]>>({});
-  const signalKeys=useRef(new Set<string>());
+  const signalKeys=useRef(new Set<string>()); const scanningRef=useRef(scanning);
   useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";localStorage.setItem("dmatch-theme",dark?"dark":"light");},[dark]);
+  useEffect(()=>{scanningRef.current=scanning;},[scanning]);
   useEffect(()=>{
     if(!loggedIn)return;
     const feed=new DerivFeed({onState:setConnection,onMarkets:setMarkets,onTick:(symbol,tick)=>{
       if(!Number.isFinite(tick.quote)||!Number.isFinite(tick.epoch))return;
       const next=[...(tickRef.current[symbol]??[]),tick].slice(-160);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
-      if(tick.historical || !scanning)return;
+      if(tick.historical || !scanningRef.current)return;
       const candidate=evaluatePattern(symbol,next);
       if(candidate&&!signalKeys.current.has(candidate.id)){signalKeys.current.add(candidate.id);setSignals(old=>[candidate,...old].slice(0,80));}
       setSignals(old=>old.map(s=>{if(s.symbol!==symbol||s.status!=="OPEN")return s;const history=next.filter(t=>t.epoch>Math.floor(s.createdAt/1000));if(history.length<5)return s;const exit=history[4].quote;const won=s.direction==="RISE"?exit>s.reference:exit<s.reference;return {...s,exit,status:won?"WON":"LOST"};}));
     }});
     feedRef.current=feed;feed.connect();return()=>{feed.disconnect();feedRef.current=null;};
-  },[loggedIn,scanning]);
+  },[loggedIn]);
   useEffect(()=>{if(!loggedIn||connection!=="connected")return;markets.forEach(m=>feedRef.current?.subscribe(m.symbol));},[loggedIn,connection,markets]);
   const selectedMarket=markets.find(m=>m.symbol===selected)??markets[0];const selectedTicks=ticks[selected]??[];
   const current=selectedTicks.at(-1)?.quote;const previous=selectedTicks.at(-2)?.quote;
