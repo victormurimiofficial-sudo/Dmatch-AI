@@ -31,7 +31,7 @@ describe("evaluatePattern", () => {
     expect(noHistory?.patternMatches).toBe(0);
     expect(noHistory?.repeatWinRate).toBeNull();
     const repeated = evaluatePattern("R_100", makeTicks(Array(83).fill(1)));
-    expect(repeated?.patternMatches).toBeGreaterThan(1);
+    expect(repeated?.patternMatches).toBe(5);
     expect(repeated?.repeatWinRate).toBe(100);
   });
 
