@@ -4,6 +4,8 @@ A responsive, installable Deriv synthetic-market monitoring workspace.
 
 ## Stack
 
+The sign-in hero uses a real workspace photograph by [Zoshua Colah on Unsplash](https://unsplash.com/photos/a-dark-office-space-with-computer-and-desk-teRVpNnlR_c), used under the Unsplash License.
+
 - React + TypeScript + Vite
 - Deriv public WebSocket market data (`wss://api.derivws.com/trading/v1/options/ws/public`)
 - Custom SVG tick sparkline and transparent baseline pattern model
