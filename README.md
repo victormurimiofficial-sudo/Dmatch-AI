@@ -30,15 +30,21 @@ The app discovers the supported instruments from Deriv's public market feed and 
 
 New accounts are stored on the current device. Passwords are stored as PBKDF2-SHA-256 derived values with individual random salts; plaintext passwords are not stored. After local password verification, `/api/device-session` issues an HTTP-only signed session. Device-created accounts do not automatically sync to another browser or device.
 
-After sign-in, the private workspace key is checked only by the server route. Its emoji-encoded representation lives in `server/auth.ts`; the numeric key is not included in the browser bundle or page markup. The server signs the resulting access grant into an HTTP-only session cookie.
+After sign-in, the private workspace key is checked only by the server route. The browser receives neither the key nor its digest. The server signs the resulting access grant into an HTTP-only session cookie. The repository is public, so the actual access key is deliberately not stored in source code.
 
-`DMATCH_SESSION_SECRET` is required by the server session and access-key verification routes. Generate a random value with:
+`DMATCH_SESSION_SECRET` and `DMATCH_ACCESS_KEY_HASH` are required by the server session and access-key verification routes. Generate a random session secret with:
 
 ```bash
 openssl rand -base64 48
 ```
 
-The optional `DMATCH_USERNAME` and `DMATCH_PASSWORD` variables retain support for the original owner-managed server login.
+Generate the access-key digest locally without committing the key to GitHub:
+
+```bash
+DMATCH_SESSION_SECRET="your-existing-session-secret" DMATCH_ACCESS_KEY="your-four-digit-key" node scripts/create-access-key-hash.mjs
+```
+
+Copy the printed `DMATCH_ACCESS_KEY_HASH` value into the Vercel environment settings yourself. The same `DMATCH_SESSION_SECRET` must be used for the digest and the app session. The optional `DMATCH_USERNAME` and `DMATCH_PASSWORD` variables retain support for the original owner-managed server login.
 
 ## Stack
 
