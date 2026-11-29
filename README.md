@@ -29,7 +29,8 @@ npm run preview
 - Public market data only; no trading permissions or order placement.
 - Historical tick preload and live tick subscriptions for synthetic indices.
 - Baseline pattern score using a 24-tick directional persistence and movement-efficiency heuristic.
-- Signal outcomes are observed over the next five live ticks. The sample win rate is calculated from settled observations only.
+- Live signal outcomes are observed over the next five live ticks; a per-market cooldown prevents duplicate bursts. The live sample win rate is calculated from settled observations only and is persisted locally.
+- Historical replay is calculated separately from the preloaded historical tick window. Each decision uses only the preceding 24 ticks and is scored against the next five ticks; historical replay is never mixed into the live win-rate metric.
 - No prefilled market quotes, signals, or performance statistics.
 
 ## Secure workspace login
