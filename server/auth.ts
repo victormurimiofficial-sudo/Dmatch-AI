@@ -16,13 +16,14 @@ export function sessionConfigured() {
   const sessionSecret = process.env.DMATCH_SESSION_SECRET;
   return Boolean(sessionSecret && sessionSecret.length >= 32);
 }
+export function accessKeyConfigured() {
+  return /^[a-f0-9]{64}$/i.test(process.env.DMATCH_ACCESS_KEY_HASH ?? "");
+}
 export function verifyWorkspaceAccess(candidate: string) {
-  // The private key is stored only in this server module as an emoji-encoded
-  // sequence, then HMAC-compared using the server-only session secret.
-  const digits = new Map<string, string>([["🌙", "9"], ["🧿", "0"], ["🌒", "2"], ["🌗", "7"]]);
-  const encodedKey = ["🌙", "🧿", "🌒", "🌗"].map((mark) => digits.get(mark) ?? "").join("");
+  const configuredHash = process.env.DMATCH_ACCESS_KEY_HASH ?? "";
+  if (!/^[a-f0-9]{64}$/i.test(configuredHash)) return false;
   const supplied = createHmac("sha256", secret()).update(candidate).digest();
-  const expected = createHmac("sha256", secret()).update(encodedKey).digest();
+  const expected = Buffer.from(configuredHash, "hex");
   return supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
 export function credentialsConfigured() {
