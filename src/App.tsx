@@ -37,7 +37,7 @@ export default function App() {
     if(!loggedIn)return;
     const feed=new DerivFeed({onState:setConnection,onMarkets:setMarkets,onTick:(symbol,tick)=>{
       if(!Number.isFinite(tick.quote)||!Number.isFinite(tick.epoch))return;
-      const next=[...(tickRef.current[symbol]??[]),tick].slice(-160);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
+      const next=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch).slice(-160);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
       if(tick.historical || !scanningRef.current)return;
       const candidate=evaluatePattern(symbol,next);
       if(candidate&&!signalKeys.current.has(candidate.id)){signalKeys.current.add(candidate.id);setSignals(old=>[candidate,...old].slice(0,80));}
@@ -45,8 +45,9 @@ export default function App() {
     }});
     feedRef.current=feed;feed.connect();return()=>{feed.disconnect();feedRef.current=null;};
   },[loggedIn]);
-  useEffect(()=>{if(!loggedIn||connection!=="connected")return;markets.forEach(m=>feedRef.current?.subscribe(m.symbol));},[loggedIn,connection,markets]);
+  useEffect(()=>{if(!loggedIn||connection!=="connected")return;feedRef.current?.setSubscriptions(watchSymbols);},[loggedIn,connection,watchSymbols]);
   const selectedMarket=markets.find(m=>m.symbol===selected)??markets[0];const selectedTicks=ticks[selected]??[];
+  const watchSymbols=useMemo(()=>[selected,...markets.map(m=>m.symbol).filter(s=>s!==selected)].slice(0,10),[markets,selected]);
   const current=selectedTicks.at(-1)?.quote;const previous=selectedTicks.at(-2)?.quote;
   const changeUp=current!==undefined&&previous!==undefined?current>=previous:true;
   const filteredMarkets=useMemo(()=>markets.filter(m=>(m.display_name+m.symbol).toLowerCase().includes(query.toLowerCase())),[markets,query]);
