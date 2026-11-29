@@ -12,11 +12,9 @@ const FALLBACK_MARKETS: Market[] = [
   { symbol: "1HZ50V", display_name: "Volatility 50 (1s) Index", market: "synthetic_index", submarket: "random_index" },
   { symbol: "1HZ75V", display_name: "Volatility 75 (1s) Index", market: "synthetic_index", submarket: "random_index" },
   { symbol: "1HZ100V", display_name: "Volatility 100 (1s) Index", market: "synthetic_index", submarket: "random_index" },
-  { symbol: "BOOM1000", display_name: "Boom 1000 Index", market: "synthetic_index", submarket: "crash_index" },
-  { symbol: "CRASH1000", display_name: "Crash 1000 Index", market: "synthetic_index", submarket: "crash_index" },
-  { symbol: "BOOM500", display_name: "Boom 500 Index", market: "synthetic_index", submarket: "crash_index" },
-  { symbol: "CRASH500", display_name: "Crash 500 Index", market: "synthetic_index", submarket: "crash_index" },
-  { symbol: "STEP", display_name: "Step Index", market: "synthetic_index", submarket: "step_index" },
+  { symbol: "1HZ150V", display_name: "Volatility 150 (1s) Index", market: "synthetic_index", submarket: "random_index" },
+  { symbol: "1HZ200V", display_name: "Volatility 200 (1s) Index", market: "synthetic_index", submarket: "random_index" },
+  { symbol: "1HZ250V", display_name: "Volatility 250 (1s) Index", market: "synthetic_index", submarket: "random_index" },
 ];
 
 type Listener = { onState: (s: ConnectionState) => void; onTick: (symbol: string, tick: Tick) => void; onMarkets: (m: Market[]) => void };
@@ -49,9 +47,11 @@ export class DerivFeed {
   private handleMessage(data: Record<string, unknown>) {
     const msg = data.msg_type;
     if (msg === "active_symbols" && Array.isArray(data.active_symbols)) {
-      const found = (data.active_symbols as Record<string, unknown>[])
-        .filter((x) => String(x.market ?? "").toLowerCase().includes("synthetic") || String(x.submarket ?? "").toLowerCase().includes("random"))
-        .map((x) => ({ symbol: String(x.symbol), display_name: String(x.display_name ?? x.symbol), market: String(x.market ?? ""), submarket: String(x.submarket ?? "") }));
+      const discovered = new Map((data.active_symbols as Record<string, unknown>[]).map((x) => [String(x.symbol), x]));
+      const found = FALLBACK_MARKETS.flatMap((fallback) => {
+        const item = discovered.get(fallback.symbol);
+        return item ? [{ symbol: fallback.symbol, display_name: String(item.display_name ?? fallback.display_name), market: String(item.market ?? fallback.market), submarket: String(item.submarket ?? fallback.submarket) }] : [];
+      });
       if (found.length) { this.discovered = true; this.listeners.onMarkets(found); }
     }
     if (msg === "history" && data.history && typeof data.history === "object") {
