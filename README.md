@@ -16,10 +16,11 @@ npm install
 npm run dev
 ```
 
-Build and preview:
+Build, test and preview:
 
 ```bash
 npm run build
+npm test
 npm run preview
 ```
 
