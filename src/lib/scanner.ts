@@ -18,5 +18,5 @@ export function evaluatePattern(symbol: string, ticks: Tick[]): Signal | null {
   const efficiency = Math.abs(net) / absMove;
   const confidence = Math.round(Math.min(89, Math.max(0, (persistence * 0.65 + efficiency * 0.35) * 100)));
   if (confidence < 68 || aligned < 15) return null;
-  return { id: `${symbol}-${recent[recent.length - 1].epoch}`, symbol, direction, reference: recent[recent.length - 1].quote, createdAt: Date.now(), confidence, reason: `${aligned}/23 ticks aligned · ${(efficiency * 100).toFixed(0)}% directional efficiency`, status: "OPEN" };
+  return { id: `${symbol}-${recent[recent.length - 1].epoch}-${recent[recent.length - 1].quote}`, symbol, direction, reference: recent[recent.length - 1].quote, createdAt: Date.now(), confidence, reason: `${aligned}/23 ticks aligned · ${(efficiency * 100).toFixed(0)}% directional efficiency`, status: "OPEN" };
 }
