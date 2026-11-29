@@ -1,7 +1,7 @@
 import type { Signal, Tick } from "../types";
 
 // A transparent baseline detector, not a promise of predictive accuracy.
-// It scores short-term directional persistence + acceleration and emits only
+// It scores short-term directional persistence + movement efficiency and emits only
 // when the minimum sample size and threshold are met.
 export function evaluatePattern(symbol: string, ticks: Tick[]): Signal | null {
   if (ticks.length < 24) return null;
