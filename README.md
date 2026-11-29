@@ -1,14 +1,50 @@
 # DMATCH AI
 
-A responsive, installable Deriv synthetic-market monitoring workspace.
+A premium, installable Deriv synthetic-market intelligence workspace.
+
+## Experience
+
+- Five-slide first-run introduction with a progress bar, swipe navigation, and real photography from Unsplash.
+- Custom DMATCH signal monogram, favicon, PWA artwork, and native iOS home-screen icon.
+- Account creation and sign-in, followed by a separate server-verified private access-key step.
+- Responsive desktop/mobile workspace with light and dark appearance.
+
+## Market coverage
+
+The scanner is configured around 13 core Volatility instruments:
+
+- Standard: `R_10`, `R_25`, `R_50`, `R_75`, `R_100`
+- One-second: `1HZ10V`, `1HZ25V`, `1HZ50V`, `1HZ75V`, `1HZ100V`, `1HZ150V`, `1HZ200V`, `1HZ250V`
+
+The app discovers the supported instruments from Deriv's public market feed and monitors the available members of this configured set. It loads historical ticks and subscribes to live quotes for the active watchlist.
+
+## Scanner
+
+- 24-tick directional persistence and movement-efficiency analysis.
+- Six-move signature comparison against prior non-overlapping historical sequences.
+- Live signal reference quotes, five-tick forward outcome settlement, cooldowns, and outcome history.
+- Historical replay is calculated separately from live outcomes.
+- No prefilled quotes, signals, or performance statistics.
+
+## Account and workspace access
+
+New accounts are stored on the current device. Passwords are stored as PBKDF2-SHA-256 derived values with individual random salts; plaintext passwords are not stored. Device-created accounts do not automatically sync to another browser or device.
+
+After sign-in, the private workspace key is checked only by the server route. Its emoji-encoded representation lives in `server/auth.ts`; the numeric key is not included in the browser bundle or page markup. The server signs the resulting access grant into an HTTP-only session cookie.
+
+`DMATCH_SESSION_SECRET` is required by the server session and access-key verification routes. Generate a random value with:
+
+```bash
+openssl rand -base64 48
+```
+
+The optional `DMATCH_USERNAME` and `DMATCH_PASSWORD` variables retain support for the original owner-managed server login.
 
 ## Stack
 
-The sign-in hero uses a real workspace photograph by [Zoshua Colah on Unsplash](https://unsplash.com/photos/a-dark-office-space-with-computer-and-desk-teRVpNnlR_c), used under the Unsplash License.
-
 - React + TypeScript + Vite
-- Deriv public WebSocket market data (`wss://api.derivws.com/trading/v1/options/ws/public`)
-- Custom SVG tick sparkline and transparent baseline pattern model
+- Deriv public WebSocket: `wss://api.derivws.com/trading/v1/options/ws/public`
+- Vercel serverless authentication endpoints
 - PWA manifest and service worker
 
 ## Local development
@@ -18,9 +54,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev` starts the Vite frontend. To exercise the Vercel API routes and secure login locally, link the project with the Vercel CLI, add the three environment variables from `.env.example`, then run `npx vercel dev`.
-
-Build, type-check the browser and server code, test, and preview:
+To exercise serverless routes locally, use `npx vercel dev` with the environment variables in `.env.example`.
 
 ```bash
 npm run build
@@ -28,29 +62,12 @@ npm test
 npm run preview
 ```
 
-## Current scope
+## Photography credits
 
-- Public market data only; no trading permissions or order placement.
-- Historical tick preload and live tick subscriptions for synthetic indices.
-- Baseline pattern score using a 24-tick directional persistence and movement-efficiency heuristic, with a separate comparison against non-overlapping prior six-move signatures when enough earlier data exists.
-- Live signal outcomes are observed over the next five live ticks; a per-market cooldown prevents duplicate bursts. The live sample win rate is calculated from settled observations only and is persisted locally.
-- Historical replay is calculated separately from the preloaded historical tick window. Each decision uses only the preceding 24 ticks and is scored against the next five ticks; historical replay is never mixed into the live win-rate metric.
-- No prefilled market quotes, signals, or performance statistics.
+Photography is sourced from Unsplash and used under the Unsplash License.
 
-## Secure workspace login
-
-The login is backed by Vercel serverless API routes and an HTTP-only, SameSite=Strict signed session cookie with the Secure flag on HTTPS. Configure these environment variables in Vercel Project Settings → Environment Variables for every deployment environment:
-
-- `DMATCH_USERNAME` — the private workspace username.
-- `DMATCH_PASSWORD` — a long, unique password. Keep it in Vercel only; never commit it.
-- `DMATCH_SESSION_SECRET` — a cryptographically random secret of at least 32 characters. Generate one with `openssl rand -base64 48`; keep it private and rotate it if exposed.
-
-Redeploy after adding or changing environment variables. Without these values, the login intentionally stays closed. The API includes a per-instance failed-login throttle; add Vercel Firewall / edge rate limiting for stronger distributed protection. The current single-workspace account is not a multi-user identity system.
-
-Add automated tests for authentication, market-data parsing, reconnect behaviour, signal evaluation, and outcome settlement. Validate Deriv request/response shapes against the current API documentation before production use.
-
-The scanner score is a heuristic ranking, not a calibrated probability of winning and not a promise of trading performance. Historical backtesting and forward testing are required before relying on it.
-
-## Deploy
-
-Import this repository into Vercel. Build command: `npm run build`. Output directory: `dist`.
+- [Glen Anthony](https://unsplash.com/@mrmcbuckets) — [smiling woman holding a smartphone](https://unsplash.com/photos/smiling-woman-while-holding-smartphone-qGebG5t7cOw)
+- [Jakub Żerdzicki](https://unsplash.com/@jakubzerdzicki) — [smartphone mockup](https://unsplash.com/photos/hand-holding-a-smartphone-with-a-blank-white-screen-dAgL8RzcZgE)
+- [Lorin Both](https://unsplash.com/@lorinboth) — [hand holding a smartphone](https://unsplash.com/photos/a-hand-holds-up-a-smartphone-_Q5HFTpOvDI)
+- [David Cano Soriano](https://unsplash.com/@deivii) — [woman smiling with a phone](https://unsplash.com/photos/a-woman-is-smiling-and-holding-a-cell-phone-tI2hRonW0Q8)
+- [Brian Kungu](https://unsplash.com/@oldceltic) — [woman holding a phone outdoors](https://unsplash.com/photos/a-smiling-woman-holds-a-smartphone-while-standing-outdoors-4EagO5AW0Is)
