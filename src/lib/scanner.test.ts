@@ -26,6 +26,15 @@ describe("evaluatePattern", () => {
     expect(result?.confidence).toBeGreaterThanOrEqual(68);
   });
 
+  it("reports prior repeat evidence separately from the directional score", () => {
+    const noHistory = evaluatePattern("R_100", makeTicks(Array(23).fill(1)));
+    expect(noHistory?.patternMatches).toBe(0);
+    expect(noHistory?.repeatWinRate).toBeNull();
+    const repeated = evaluatePattern("R_100", makeTicks(Array(83).fill(1)));
+    expect(repeated?.patternMatches).toBeGreaterThan(1);
+    expect(repeated?.repeatWinRate).toBe(100);
+  });
+
   it("recognises a strongly persistent downward sequence", () => {
     const result = evaluatePattern("R_100", makeTicks(Array(23).fill(-1)));
     expect(result?.direction).toBe("FALL");
