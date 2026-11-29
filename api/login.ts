@@ -31,6 +31,7 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   }
   attempts.delete(ip);
   const session = issueSession(expectedUser);
-  setSessionCookie(res, session.token, session.maxAge);
+  const secure = String(req.headers["x-forwarded-proto"] ?? "").split(",")[0].trim() === "https";
+  setSessionCookie(res, session.token, session.maxAge, secure);
   return res.status(200).json({ authenticated: true, username: expectedUser });
 }
