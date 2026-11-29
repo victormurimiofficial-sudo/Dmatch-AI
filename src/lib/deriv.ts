@@ -22,6 +22,7 @@ export class DerivFeed {
   private retryTimer: number | undefined;
   private stopped = false;
   private retry = 0;
+  private discovered = false;
   constructor(listeners: Listener) { this.listeners = listeners; }
   connect() {
     this.stopped = false;
@@ -31,14 +32,14 @@ export class DerivFeed {
       this.ws.onopen = () => { this.retry = 0; this.listeners.onState("connected"); this.requestMarkets(); };
       this.ws.onmessage = (event) => this.handleMessage(JSON.parse(String(event.data)) as Record<string, unknown>);
       this.ws.onerror = () => this.listeners.onState("error");
-      this.ws.onclose = () => { this.listeners.onState("disconnected"); this.scheduleReconnect(); };
+      this.ws.onclose = () => { this.subscriptions.clear(); this.listeners.onState("disconnected"); this.scheduleReconnect(); };
     } catch { this.listeners.onState("error"); this.scheduleReconnect(); }
   }
   private requestMarkets() {
     this.send({ active_symbols: "brief", product_type: "basic" });
     // The public feed can be used without an account. Known symbols remain selectable
     // if symbol discovery is temporarily unavailable.
-    window.setTimeout(() => { if (!this.stopped) this.listeners.onMarkets(FALLBACK_MARKETS); }, 1800);
+    window.setTimeout(() => { if (!this.stopped && !this.discovered) this.listeners.onMarkets(FALLBACK_MARKETS); }, 1800);
   }
   private handleMessage(data: Record<string, unknown>) {
     const msg = data.msg_type;
@@ -46,14 +47,21 @@ export class DerivFeed {
       const found = (data.active_symbols as Record<string, unknown>[])
         .filter((x) => String(x.market ?? "").toLowerCase().includes("synthetic") || String(x.submarket ?? "").toLowerCase().includes("random"))
         .map((x) => ({ symbol: String(x.symbol), display_name: String(x.display_name ?? x.symbol), market: String(x.market ?? ""), submarket: String(x.submarket ?? "") }));
-      if (found.length) this.listeners.onMarkets(found);
+      if (found.length) { this.discovered = true; this.listeners.onMarkets(found); }
+    }
+    if (msg === "history" && data.history && typeof data.history === "object") {
+      const history = data.history as Record<string, unknown>;
+      const times = Array.isArray(history.times) ? history.times : [];
+      const prices = Array.isArray(history.prices) ? history.prices : [];
+      const symbol = String(data.echo_req && typeof data.echo_req === "object" ? (data.echo_req as Record<string, unknown>).ticks_history ?? "" : "");
+      times.forEach((epoch, i) => { const quote = Number(prices[i]); if (symbol && Number.isFinite(quote)) this.listeners.onTick(symbol, { epoch: Number(epoch), quote }); });
     }
     if (msg === "tick" && data.tick && typeof data.tick === "object") {
       const tick = data.tick as Record<string, unknown>;
       this.listeners.onTick(String(tick.symbol ?? ""), { epoch: Number(tick.epoch), quote: Number(tick.quote) });
     }
   }
-  subscribe(symbol: string) { if (this.subscriptions.has(symbol)) return; this.subscriptions.add(symbol); this.send({ ticks: symbol, subscribe: 1 }); }
+  subscribe(symbol: string) { if (this.subscriptions.has(symbol)) return; this.subscriptions.add(symbol); this.send({ ticks_history: symbol, count: 100, end: "latest", style: "ticks" }); this.send({ ticks: symbol, subscribe: 1 }); }
   unsubscribe(symbol: string) { this.subscriptions.delete(symbol); this.send({ forget: symbol }); }
   private send(payload: object) { if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(payload)); }
   private scheduleReconnect() {
