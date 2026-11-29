@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { VercelRequest } from "@vercel/node";
-import { credentialsConfigured, issueSession, readSession } from "./auth";
+import { credentialsConfigured, issueSession, readSession, verifyWorkspaceAccess } from "./auth";
 
 const keys = ["DMATCH_USERNAME", "DMATCH_PASSWORD", "DMATCH_SESSION_SECRET"] as const;
 const original = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
