@@ -37,7 +37,7 @@ npm run preview
 
 ## Secure workspace login
 
-The login is backed by Vercel serverless API routes and an HTTP-only, Secure, SameSite=Strict signed session cookie. Configure these environment variables in Vercel Project Settings → Environment Variables for every deployment environment:
+The login is backed by Vercel serverless API routes and an HTTP-only, SameSite=Strict signed session cookie with the Secure flag on HTTPS. Configure these environment variables in Vercel Project Settings → Environment Variables for every deployment environment:
 
 - `DMATCH_USERNAME` — the private workspace username.
 - `DMATCH_PASSWORD` — a long, unique password. Keep it in Vercel only; never commit it.
