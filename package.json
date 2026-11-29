@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && tsc --noEmit -p tsconfig.server.json && vite build",
     "preview": "vite preview",
-    "lint": "tsc -b --pretty",
+    "lint": "tsc -b --pretty && tsc --noEmit -p tsconfig.server.json",
     "test": "vitest run"
   },
   "dependencies": {
