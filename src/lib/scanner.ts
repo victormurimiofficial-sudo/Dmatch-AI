@@ -6,6 +6,7 @@ import type { Signal, Tick } from "../types";
 export function evaluatePattern(symbol: string, ticks: Tick[]): Signal | null {
   if (ticks.length < 24) return null;
   const recent = ticks.slice(-24);
+  if (!recent.every((tick) => Number.isFinite(tick.quote) && Number.isFinite(tick.epoch))) return null;
   const changes = recent.slice(1).map((t, i) => t.quote - recent[i].quote);
   const ups = changes.filter((x) => x > 0).length;
   const downs = changes.filter((x) => x < 0).length;
