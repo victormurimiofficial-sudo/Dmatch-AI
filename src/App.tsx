@@ -24,15 +24,18 @@ export default function App() {
   const [markets,setMarkets]=useState<Market[]>(FALLBACK_MARKETS);
   const [selected,setSelected]=useState("R_100");
   const [ticks,setTicks]=useState<Record<string,Tick[]>>({});
-  const [signals,setSignals]=useState<Signal[]>([]);
+  const [signals,setSignals]=useState<Signal[]>(()=>{try{const saved=JSON.parse(localStorage.getItem("dmatch-signals-v1")??"[]");return Array.isArray(saved)?saved.slice(0,80):[];}catch{return [];}});
   const [scanning,setScanning]=useState(true);
   const [query,setQuery]=useState("");
   const [mobileMenu,setMobileMenu]=useState(false);
   const feedRef=useRef<DerivFeed|null>(null); const tickRef=useRef<Record<string,Tick[]>>({});
-  const signalKeys=useRef(new Set<string>()); const scanningRef=useRef(scanning);
+  const signalKeys=useRef(new Set(signals.map(s=>s.id))); const scanningRef=useRef(scanning); const lastSignalAtRef=useRef<Record<string,number>>({}); const openSignalSymbolsRef=useRef(new Set<string>());
   useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";localStorage.setItem("dmatch-theme",dark?"dark":"light");},[dark]);
   useEffect(()=>{let alive=true;fetch("/api/session",{credentials:"same-origin"}).then(async r=>({ok:r.ok,data:await r.json()})).then(({ok,data})=>{if(alive&&ok&&data.authenticated)setLoggedIn(true);}).catch(()=>{}).finally(()=>{if(alive)setAuthChecking(false);});return()=>{alive=false;};},[]);
   useEffect(()=>{scanningRef.current=scanning;},[scanning]);
+  useEffect(()=>{try{localStorage.setItem("dmatch-signals-v1",JSON.stringify(signals.slice(0,80)));}catch{}}
+  ,[signals]);
+  useEffect(()=>{openSignalSymbolsRef.current=new Set(signals.filter(s=>s.status==="OPEN").map(s=>s.symbol));signals.forEach(s=>{lastSignalAtRef.current[s.symbol]=Math.max(lastSignalAtRef.current[s.symbol]??0,s.createdAt);});},[signals]);
   useEffect(()=>{
     if(!loggedIn)return;
     const feed=new DerivFeed({onState:setConnection,onMarkets:setMarkets,onTick:(symbol,tick)=>{
@@ -40,7 +43,7 @@ export default function App() {
       const next=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch).slice(-160);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
       if(tick.historical)return;
       const candidate=scanningRef.current?evaluatePattern(symbol,next):null;
-      if(candidate&&!signalKeys.current.has(candidate.id)){signalKeys.current.add(candidate.id);setSignals(old=>[candidate,...old].slice(0,80));}
+      if(candidate&&!signalKeys.current.has(candidate.id)&&!openSignalSymbolsRef.current.has(symbol)&&Date.now()-(lastSignalAtRef.current[symbol]??0)>=30000){signalKeys.current.add(candidate.id);lastSignalAtRef.current[symbol]=candidate.createdAt;openSignalSymbolsRef.current.add(symbol);setSignals(old=>[candidate,...old].slice(0,80));}
       setSignals(old=>old.map(s=>{if(s.symbol!==symbol||s.status!=="OPEN"||s.id===candidate?.id)return s;const observed=(s.observedTicks??0)+1;if(observed<5)return {...s,observedTicks:observed};const won=s.direction==="RISE"?tick.quote>s.reference:tick.quote<s.reference;return {...s,observedTicks:observed,exit:tick.quote,status:won?"WON":"LOST"};}));
     }});
     feedRef.current=feed;feed.connect();return()=>{feed.disconnect();feedRef.current=null;};
