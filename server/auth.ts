@@ -37,11 +37,11 @@ export function readSession(req: VercelRequest) {
     return { username: data.username, expires: data.expires };
   } catch { return null; }
 }
-export function setSessionCookie(res: VercelResponse, token: string, maxAge: number) {
-  res.setHeader("Set-Cookie", `${cookieName}=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${maxAge}`);
+export function setSessionCookie(res: VercelResponse, token: string, maxAge: number, secure: boolean) {
+  res.setHeader("Set-Cookie", `${cookieName}=${token}; HttpOnly${secure ? "; Secure" : ""}; SameSite=Strict; Path=/; Max-Age=${maxAge}`);
 }
-export function clearSessionCookie(res: VercelResponse) {
-  res.setHeader("Set-Cookie", `${cookieName}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`);
+export function clearSessionCookie(res: VercelResponse, secure: boolean) {
+  res.setHeader("Set-Cookie", `${cookieName}=; HttpOnly${secure ? "; Secure" : ""}; SameSite=Strict; Path=/; Max-Age=0`);
 }
 export function noStore(res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
