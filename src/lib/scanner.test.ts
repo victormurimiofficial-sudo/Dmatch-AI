@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluatePattern } from "./scanner";
+import { evaluatePattern, replayHistorical } from "./scanner";
 import type { Tick } from "../types";
 
 function makeTicks(moves: number[]): Tick[] {
@@ -30,6 +30,18 @@ describe("evaluatePattern", () => {
     const result = evaluatePattern("R_100", makeTicks(Array(23).fill(-1)));
     expect(result?.direction).toBe("FALL");
     expect(result?.status).toBe("OPEN");
+  });
+
+  it("replays historical signals against the next five ticks without mixing live ticks", () => {
+    const historical = makeTicks(Array(70).fill(1)).map((tick) => ({ ...tick, historical: true }));
+    const replay = replayHistorical("R_100", historical);
+    expect(replay.trades).toBeGreaterThan(0);
+    expect(replay.wins).toBe(replay.trades);
+    expect(replay.winRate).toBe(100);
+  });
+
+  it("does not treat live-only ticks as historical replay data", () => {
+    expect(replayHistorical("R_100", makeTicks(Array(70).fill(1))).trades).toBe(0);
   });
 
   it("rejects invalid non-finite market samples", () => {
