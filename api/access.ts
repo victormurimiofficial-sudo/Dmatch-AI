@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { issueSession, noStore, readSession, sessionConfigured, setSessionCookie, verifyWorkspaceAccess } from "../server/auth";
+import { accessKeyConfigured, issueSession, noStore, readSession, sessionConfigured, setSessionCookie, verifyWorkspaceAccess } from "../server/auth";
 
 const attempts = new Map<string, { count: number; resetAt: number }>();
 
@@ -7,6 +7,7 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   noStore(res);
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
   if (!sessionConfigured()) return res.status(503).json({ error: "Workspace session service is not configured." });
+  if (!accessKeyConfigured()) return res.status(503).json({ error: "Workspace access has not been configured." });
   const account = readSession(req);
   if (!account) return res.status(401).json({ error: "Sign in to your account before entering the workspace key." });
   const body = typeof req.body === "string" ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : req.body ?? {};
