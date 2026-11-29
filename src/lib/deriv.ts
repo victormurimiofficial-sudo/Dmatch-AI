@@ -12,6 +12,11 @@ const FALLBACK_MARKETS: Market[] = [
   { symbol: "1HZ50V", display_name: "Volatility 50 (1s) Index", market: "synthetic_index", submarket: "random_index" },
   { symbol: "1HZ75V", display_name: "Volatility 75 (1s) Index", market: "synthetic_index", submarket: "random_index" },
   { symbol: "1HZ100V", display_name: "Volatility 100 (1s) Index", market: "synthetic_index", submarket: "random_index" },
+  { symbol: "BOOM1000", display_name: "Boom 1000 Index", market: "synthetic_index", submarket: "crash_index" },
+  { symbol: "CRASH1000", display_name: "Crash 1000 Index", market: "synthetic_index", submarket: "crash_index" },
+  { symbol: "BOOM500", display_name: "Boom 500 Index", market: "synthetic_index", submarket: "crash_index" },
+  { symbol: "CRASH500", display_name: "Crash 500 Index", market: "synthetic_index", submarket: "crash_index" },
+  { symbol: "STEP", display_name: "Step Index", market: "synthetic_index", submarket: "step_index" },
 ];
 
 type Listener = { onState: (s: ConnectionState) => void; onTick: (symbol: string, tick: Tick) => void; onMarkets: (m: Market[]) => void };
