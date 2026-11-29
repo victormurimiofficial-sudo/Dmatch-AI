@@ -1,4 +1,4 @@
 export type Market = { symbol: string; display_name: string; market: string; submarket: string };
 export type Tick = { epoch: number; quote: number; historical?: boolean };
 export type ConnectionState = "connecting" | "connected" | "disconnected" | "error";
-export type Signal = { id: string; symbol: string; direction: "RISE" | "FALL"; reference: number; createdAt: number; confidence: number; reason: string; status: "OPEN" | "WON" | "LOST" | "EXPIRED"; observedTicks?: number; exit?: number };
+export type Signal = { id: string; symbol: string; direction: "RISE" | "FALL"; reference: number; createdAt: number; confidence: number; reason: string; patternMatches?: number; repeatWinRate?: number | null; status: "OPEN" | "WON" | "LOST" | "EXPIRED"; observedTicks?: number; exit?: number };
