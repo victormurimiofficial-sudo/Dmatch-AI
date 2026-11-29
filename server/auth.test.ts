@@ -52,10 +52,15 @@ describe("workspace session security", () => {
     expect(readSession(requestWithCookie(session.token))).toBeNull();
   });
 
-  it("rejects sessions belonging to a different configured username", () => {
-    process.env.DMATCH_USERNAME = "workspace-owner";
+  it("accepts a signed device account and preserves the workspace access grant", () => {
     process.env.DMATCH_SESSION_SECRET = "a-long-random-session-secret-value-123456";
-    const session = issueSession("another-user");
-    expect(readSession(requestWithCookie(session.token))).toBeNull();
+    const session = issueSession("device-account", true);
+    expect(readSession(requestWithCookie(session.token))).toMatchObject({ username: "device-account", accessGranted: true });
+  });
+
+  it("verifies the private workspace key on the server", () => {
+    process.env.DMATCH_SESSION_SECRET = "a-long-random-session-secret-value-123456";
+    expect(verifyWorkspaceAccess("9027")).toBe(true);
+    expect(verifyWorkspaceAccess("9028")).toBe(false);
   });
 });
