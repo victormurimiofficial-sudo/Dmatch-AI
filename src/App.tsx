@@ -30,7 +30,7 @@ export default function App() {
   const [mobileMenu,setMobileMenu]=useState(false);
   const feedRef=useRef<DerivFeed|null>(null); const tickRef=useRef<Record<string,Tick[]>>({});
   const signalKeys=useRef(new Set(signals.map(s=>s.id))); const scanningRef=useRef(scanning); const lastSignalAtRef=useRef<Record<string,number>>({}); const openSignalSymbolsRef=useRef(new Set<string>());
-  useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";localStorage.setItem("dmatch-theme",dark?"dark":"light");},[dark]);
+  useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#0b0d10":"#f4f5f7");localStorage.setItem("dmatch-theme",dark?"dark":"light");},[dark]);
   useEffect(()=>{let alive=true;fetch("/api/session",{credentials:"same-origin"}).then(async r=>({ok:r.ok,data:await r.json()})).then(({ok,data})=>{if(alive&&ok&&data.authenticated)setLoggedIn(true);}).catch(()=>{}).finally(()=>{if(alive)setAuthChecking(false);});return()=>{alive=false;};},[]);
   useEffect(()=>{scanningRef.current=scanning;},[scanning]);
   useEffect(()=>{try{localStorage.setItem("dmatch-signals-v1",JSON.stringify(signals.slice(0,80)));}catch{}}
