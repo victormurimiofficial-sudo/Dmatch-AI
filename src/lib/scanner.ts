@@ -21,3 +21,26 @@ export function evaluatePattern(symbol: string, ticks: Tick[]): Signal | null {
   if (confidence < 68 || aligned < 15) return null;
   return { id: `${symbol}-${recent[recent.length - 1].epoch}-${recent[recent.length - 1].quote}`, symbol, direction, reference: recent[recent.length - 1].quote, createdAt: Date.now(), confidence, reason: `${aligned}/23 ticks aligned · ${(efficiency * 100).toFixed(0)}% directional efficiency`, status: "OPEN" };
 }
+
+export type ReplaySummary = { trades: number; wins: number; losses: number; winRate: number | null };
+
+// Walks forward through historical ticks: each decision sees only the prior
+// 24 ticks, and its outcome is measured exactly five ticks later.
+export function replayHistorical(symbol: string, ticks: Tick[]): ReplaySummary {
+  const history = ticks.filter((tick) => tick.historical && Number.isFinite(tick.quote) && Number.isFinite(tick.epoch));
+  let wins = 0;
+  let losses = 0;
+  let nextEligibleIndex = 23;
+  for (let index = 23; index + 5 < history.length; index += 1) {
+    if (index < nextEligibleIndex) continue;
+    const candidate = evaluatePattern(symbol, history.slice(index - 23, index + 1));
+    if (!candidate) continue;
+    const exitQuote = history[index + 5].quote;
+    const won = candidate.direction === "RISE" ? exitQuote > candidate.reference : exitQuote < candidate.reference;
+    if (won) wins += 1;
+    else losses += 1;
+    nextEligibleIndex = index + 24;
+  }
+  const trades = wins + losses;
+  return { trades, wins, losses, winRate: trades ? Math.round((wins / trades) * 100) : null };
+}
