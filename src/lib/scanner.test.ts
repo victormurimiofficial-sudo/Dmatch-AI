@@ -32,6 +32,12 @@ describe("evaluatePattern", () => {
     expect(result?.status).toBe("OPEN");
   });
 
+  it("rejects invalid non-finite market samples", () => {
+    const invalid = makeTicks(Array(23).fill(1));
+    invalid[10] = { epoch: 11, quote: Number.NaN };
+    expect(evaluatePattern("R_100", invalid)).toBeNull();
+  });
+
   it("rejects an alternating sequence without directional persistence", () => {
     const moves = Array.from({ length: 23 }, (_, index) => index % 2 === 0 ? 1 : -1);
     expect(evaluatePattern("R_100", makeTicks(moves))).toBeNull();
