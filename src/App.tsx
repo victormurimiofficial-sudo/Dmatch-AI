@@ -29,6 +29,7 @@ export default function App() {
   const [query,setQuery]=useState("");
   const [mobileMenu,setMobileMenu]=useState(false);
   const feedRef=useRef<DerivFeed|null>(null); const tickRef=useRef<Record<string,Tick[]>>({});
+  const watchSymbols=useMemo(()=>[selected,...markets.map(m=>m.symbol).filter(s=>s!==selected)].slice(0,10),[markets,selected]);
   const signalKeys=useRef(new Set(signals.map(s=>s.id))); const scanningRef=useRef(scanning); const lastSignalAtRef=useRef<Record<string,number>>({}); const openSignalSymbolsRef=useRef(new Set<string>());
   useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#0b0d10":"#f4f5f7");localStorage.setItem("dmatch-theme",dark?"dark":"light");},[dark]);
   useEffect(()=>{let alive=true;fetch("/api/session",{credentials:"same-origin"}).then(async r=>({ok:r.ok,data:await r.json()})).then(({ok,data})=>{if(alive&&ok&&data.authenticated)setLoggedIn(true);}).catch(()=>{}).finally(()=>{if(alive)setAuthChecking(false);});return()=>{alive=false;};},[]);
@@ -50,7 +51,6 @@ export default function App() {
   },[loggedIn]);
   useEffect(()=>{if(!loggedIn||connection!=="connected")return;feedRef.current?.setSubscriptions(watchSymbols);},[loggedIn,connection,watchSymbols]);
   const selectedMarket=markets.find(m=>m.symbol===selected)??markets[0];const selectedTicks=ticks[selected]??[];
-  const watchSymbols=useMemo(()=>[selected,...markets.map(m=>m.symbol).filter(s=>s!==selected)].slice(0,10),[markets,selected]);
   const current=selectedTicks.at(-1)?.quote;const previous=selectedTicks.at(-2)?.quote;
   const changeUp=current!==undefined&&previous!==undefined?current>=previous:true;
   const filteredMarkets=useMemo(()=>markets.filter(m=>(m.display_name+m.symbol).toLowerCase().includes(query.toLowerCase())),[markets,query]);
