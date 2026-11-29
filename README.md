@@ -28,7 +28,7 @@ The app discovers the supported instruments from Deriv's public market feed and 
 
 ## Account and workspace access
 
-New accounts are stored on the current device. Passwords are stored as PBKDF2-SHA-256 derived values with individual random salts; plaintext passwords are not stored. Device-created accounts do not automatically sync to another browser or device.
+New accounts are stored on the current device. Passwords are stored as PBKDF2-SHA-256 derived values with individual random salts; plaintext passwords are not stored. After local password verification, `/api/device-session` issues an HTTP-only signed session. Device-created accounts do not automatically sync to another browser or device.
 
 After sign-in, the private workspace key is checked only by the server route. Its emoji-encoded representation lives in `server/auth.ts`; the numeric key is not included in the browser bundle or page markup. The server signs the resulting access grant into an HTTP-only session cookie.
 
