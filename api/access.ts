@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { issueSession, noStore, sessionConfigured, setSessionCookie, verifyWorkspaceAccess } from "../server/auth";
+import { issueSession, noStore, readSession, sessionConfigured, setSessionCookie, verifyWorkspaceAccess } from "../server/auth";
 
 const attempts = new Map<string, { count: number; resetAt: number }>();
 
@@ -7,6 +7,8 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   noStore(res);
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
   if (!sessionConfigured()) return res.status(503).json({ error: "Workspace session service is not configured." });
+  const account = readSession(req);
+  if (!account) return res.status(401).json({ error: "Sign in to your account before entering the workspace key." });
   const body = typeof req.body === "string" ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : req.body ?? {};
   const code = typeof body.code === "string" ? body.code : "";
   const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "unknown").split(",")[0].trim();
@@ -19,7 +21,7 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(401).json({ error: "That access key is not valid." });
   }
   attempts.delete(ip);
-  const session = issueSession("workspace-member", true);
+  const session = issueSession(account.username, true);
   const secure = String(req.headers["x-forwarded-proto"] ?? "").split(",")[0].trim() === "https";
   setSessionCookie(res, session.token, session.maxAge, secure);
   return res.status(200).json({ authenticated: true, accessGranted: true });
