@@ -13,7 +13,8 @@ function signature(payload: string) {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 export function credentialsConfigured() {
-  return Boolean(process.env.DMATCH_USERNAME && process.env.DMATCH_PASSWORD && process.env.DMATCH_SESSION_SECRET?.length && process.env.DMATCH_SESSION_SECRET.length >= 32);
+  const sessionSecret = process.env.DMATCH_SESSION_SECRET;
+  return Boolean(process.env.DMATCH_USERNAME && process.env.DMATCH_PASSWORD && sessionSecret && sessionSecret.length >= 32);
 }
 export function issueSession(username: string) {
   const expires = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
