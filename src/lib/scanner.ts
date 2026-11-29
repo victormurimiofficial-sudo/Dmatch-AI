@@ -36,7 +36,7 @@ export function evaluatePattern(symbol: string, ticks: Tick[]): Signal | null {
   const recurrenceScore = repeatWinRate === null ? baseScore : baseScore * 0.8 + repeatWinRate * 0.2;
   const confidence = Math.round(Math.min(89, Math.max(0, recurrenceScore)));
   if (confidence < 68 || aligned < 15) return null;
-  const recurrenceNote = repeatWinRate === null ? "no reliable repeat sample" : `${patternMatches} similar repeats · ${repeatWinRate}% historical follow-through`;
+  const recurrenceNote = repeatWinRate === null ? (patternMatches ? `${patternMatches} prior repeat · insufficient sample` : "no prior repeat") : `${patternMatches} similar repeats · ${repeatWinRate}% historical follow-through`;
   return { id: `${symbol}-${recent[recent.length - 1].epoch}-${recent[recent.length - 1].quote}`, symbol, direction, reference: recent[recent.length - 1].quote, createdAt: Date.now(), confidence, reason: `${aligned}/23 ticks aligned · ${(efficiency * 100).toFixed(0)}% efficiency · ${recurrenceNote}`, patternMatches, repeatWinRate, status: "OPEN" };
 }
 
