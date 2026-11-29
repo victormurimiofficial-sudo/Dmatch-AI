@@ -1,6 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { issueSession, noStore, sessionConfigured, setSessionCookie, verifyWorkspaceAccess } from "../server/auth";
 
+const attempts = new Map<string, { count: number; resetAt: number }>();
+
 export default function handler(req: VercelRequest, res: VercelResponse) {
   noStore(res);
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
