@@ -30,7 +30,7 @@ export class DerivFeed {
     try {
       this.ws = new WebSocket(PUBLIC_WS);
       this.ws.onopen = () => { this.retry = 0; this.listeners.onState("connected"); this.requestMarkets(); };
-      this.ws.onmessage = (event) => this.handleMessage(JSON.parse(String(event.data)) as Record<string, unknown>);
+      this.ws.onmessage = (event) => { try { this.handleMessage(JSON.parse(String(event.data)) as Record<string, unknown>); } catch { this.listeners.onState("error"); } };
       this.ws.onerror = () => this.listeners.onState("error");
       this.ws.onclose = () => { this.subscriptions.clear(); this.listeners.onState("disconnected"); this.scheduleReconnect(); };
     } catch { this.listeners.onState("error"); this.scheduleReconnect(); }
@@ -62,7 +62,13 @@ export class DerivFeed {
     }
   }
   subscribe(symbol: string) { if (this.subscriptions.has(symbol)) return; this.subscriptions.add(symbol); this.send({ ticks_history: symbol, count: 100, end: "latest", style: "ticks" }); this.send({ ticks: symbol, subscribe: 1 }); }
-  unsubscribe(symbol: string) { this.subscriptions.delete(symbol); this.send({ forget: symbol }); }
+  setSubscriptions(symbols: string[]) {
+    const desired = [...new Set(symbols)].filter(Boolean);
+    if (desired.length === this.subscriptions.size && desired.every((symbol) => this.subscriptions.has(symbol))) return;
+    if (this.subscriptions.size) this.send({ forget_all: "ticks" });
+    this.subscriptions.clear();
+    desired.forEach((symbol) => this.subscribe(symbol));
+  }
   private send(payload: object) { if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(payload)); }
   private scheduleReconnect() {
     if (this.stopped || this.retryTimer) return;
