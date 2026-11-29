@@ -54,7 +54,7 @@ export class DerivFeed {
       const times = Array.isArray(history.times) ? history.times : [];
       const prices = Array.isArray(history.prices) ? history.prices : [];
       const symbol = String(data.echo_req && typeof data.echo_req === "object" ? (data.echo_req as Record<string, unknown>).ticks_history ?? "" : "");
-      times.forEach((epoch, i) => { const quote = Number(prices[i]); if (symbol && Number.isFinite(quote)) this.listeners.onTick(symbol, { epoch: Number(epoch), quote }); });
+      times.forEach((epoch, i) => { const quote = Number(prices[i]); if (symbol && Number.isFinite(quote)) this.listeners.onTick(symbol, { epoch: Number(epoch), quote, historical: true }); });
     }
     if (msg === "tick" && data.tick && typeof data.tick === "object") {
       const tick = data.tick as Record<string, unknown>;
