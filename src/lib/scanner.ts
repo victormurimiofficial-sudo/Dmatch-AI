@@ -17,9 +17,26 @@ export function evaluatePattern(symbol: string, ticks: Tick[]): Signal | null {
   const aligned = direction === "RISE" ? ups : downs;
   const persistence = aligned / changes.length;
   const efficiency = Math.abs(net) / absMove;
-  const confidence = Math.round(Math.min(89, Math.max(0, (persistence * 0.65 + efficiency * 0.35) * 100)));
+  const signature = changes.slice(-6).map((move) => move > 0 ? 1 : move < 0 ? -1 : 0);
+  const prior = ticks.slice(0, -24);
+  let patternMatches = 0;
+  let patternWins = 0;
+  for (let end = 6; end + 5 < prior.length; end += 1) {
+    const priorMoves = prior.slice(end - 6, end + 1).map((tick, index, window) => index === 0 ? 0 : tick.quote - window[index - 1].quote).slice(1);
+    const mismatches = priorMoves.reduce((count, move, index) => count + ((move > 0 ? 1 : move < 0 ? -1 : 0) === signature[index] ? 0 : 1), 0);
+    if (mismatches > 1) continue;
+    patternMatches += 1;
+    const entry = prior[end].quote;
+    const exit = prior[end + 5].quote;
+    if (direction === "RISE" ? exit > entry : exit < entry) patternWins += 1;
+  }
+  const repeatWinRate = patternMatches >= 2 ? Math.round((patternWins / patternMatches) * 100) : null;
+  const baseScore = (persistence * 0.65 + efficiency * 0.35) * 100;
+  const recurrenceScore = repeatWinRate === null ? baseScore : baseScore * 0.8 + repeatWinRate * 0.2;
+  const confidence = Math.round(Math.min(89, Math.max(0, recurrenceScore)));
   if (confidence < 68 || aligned < 15) return null;
-  return { id: `${symbol}-${recent[recent.length - 1].epoch}-${recent[recent.length - 1].quote}`, symbol, direction, reference: recent[recent.length - 1].quote, createdAt: Date.now(), confidence, reason: `${aligned}/23 ticks aligned · ${(efficiency * 100).toFixed(0)}% directional efficiency`, status: "OPEN" };
+  const recurrenceNote = repeatWinRate === null ? "no reliable repeat sample" : `${patternMatches} similar repeats · ${repeatWinRate}% historical follow-through`;
+  return { id: `${symbol}-${recent[recent.length - 1].epoch}-${recent[recent.length - 1].quote}`, symbol, direction, reference: recent[recent.length - 1].quote, createdAt: Date.now(), confidence, reason: `${aligned}/23 ticks aligned · ${(efficiency * 100).toFixed(0)}% efficiency · ${recurrenceNote}`, patternMatches, repeatWinRate, status: "OPEN" };
 }
 
 export type ReplaySummary = { trades: number; wins: number; losses: number; winRate: number | null };
