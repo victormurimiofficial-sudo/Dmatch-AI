@@ -29,6 +29,7 @@ export function evaluatePattern(symbol: string, ticks: Tick[]): Signal | null {
     const entry = prior[end].quote;
     const exit = prior[end + 5].quote;
     if (direction === "RISE" ? exit > entry : exit < entry) patternWins += 1;
+    end += 10; // Keep pattern and five-tick outcome windows from overlapping.
   }
   const repeatWinRate = patternMatches >= 2 ? Math.round((patternWins / patternMatches) * 100) : null;
   const baseScore = (persistence * 0.65 + efficiency * 0.35) * 100;
