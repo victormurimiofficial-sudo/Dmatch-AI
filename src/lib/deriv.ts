@@ -13,7 +13,7 @@ const FALLBACK_MARKETS: Market[] = [
   { symbol: "1HZ75V", display_name: "Volatility 75 (1s) Index", market: "synthetic_index", submarket: "random_index" },
   { symbol: "1HZ100V", display_name: "Volatility 100 (1s) Index", market: "synthetic_index", submarket: "random_index" },
   { symbol: "1HZ150V", display_name: "Volatility 150 (1s) Index", market: "synthetic_index", submarket: "random_index" },
-  { symbol: "1HZ200V", display_name: "Volatility 200 (1s) Index", market: "synthetic_index", submarket: "random_index" },
+  { symbol: "1HZ90V", display_name: "Volatility 90 (1s) Index", market: "synthetic_index", submarket: "random_index" },
   { symbol: "1HZ250V", display_name: "Volatility 250 (1s) Index", market: "synthetic_index", submarket: "random_index" },
 ];
 
