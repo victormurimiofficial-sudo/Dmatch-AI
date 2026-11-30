@@ -62,12 +62,21 @@ export class DerivFeed {
   private handleMessage(data: Record<string, unknown>) {
     const msg = data.msg_type;
     if (msg === "active_symbols" && Array.isArray(data.active_symbols)) {
-      const discovered = new Map((data.active_symbols as Record<string, unknown>[]).map((x) => [String(x.symbol), x]));
+      // The current API names these fields underlying_symbol and
+      // underlying_symbol_name; accept the legacy names too.
+      const discovered = new Map((data.active_symbols as Record<string, unknown>[])
+        .map((x) => [String(x.underlying_symbol ?? x.symbol ?? ""), x])
+        .filter(([symbol]) => Boolean(symbol)));
       const found = FALLBACK_MARKETS.flatMap((fallback) => {
         const item = discovered.get(fallback.symbol);
-        const pipSize = Number(item?.pip_size ?? item?.pip ?? 0);
-        if (pipSize > 0) this.pipSizes.set(fallback.symbol, pipSize);
-        return item ? [{ symbol: fallback.symbol, display_name: String(item.display_name ?? fallback.display_name), market: String(item.market ?? fallback.market), submarket: String(item.submarket ?? fallback.submarket), pipSize: pipSize > 0 ? pipSize : undefined }] : [];
+        // active_symbols.pip_size is a price increment, while tick.pip_size
+        // is the decimal-place count. Only use the latter for last-digit parsing.
+        return item ? [{
+          symbol: fallback.symbol,
+          display_name: String(item.underlying_symbol_name ?? item.display_name ?? fallback.display_name),
+          market: String(item.market ?? fallback.market),
+          submarket: String(item.submarket ?? fallback.submarket)
+        }] : [];
       });
       if (found.length) { this.discovered = true; this.listeners.onMarkets(found); }
     }
