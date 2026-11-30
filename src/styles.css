@@ -584,29 +584,29 @@ button,input,select{font-family:inherit}
 @media(max-width:820px){
   .dmatch-workspace .sidebar{overflow:hidden;overscroll-behavior:none}
   .dmatch-workspace .content.dmatch-content{
-    height:calc(100dvh - env(safe-area-inset-top) - 64px - 108px - env(safe-area-inset-bottom));
-    max-height:calc(100dvh - env(safe-area-inset-top) - 64px - 108px - env(safe-area-inset-bottom));
+    height:calc(100dvh - env(safe-area-inset-top) - 64px - 144px - env(safe-area-inset-bottom));
+    max-height:calc(100dvh - env(safe-area-inset-top) - 64px - 144px - env(safe-area-inset-bottom));
     overflow-y:auto;overflow-x:hidden;
   }
   .dmatch-mobile-nav{
-    height:calc(108px + env(safe-area-inset-bottom));min-height:calc(108px + env(safe-area-inset-bottom));
-    grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(42px,1fr));
-    gap:2px 4px;padding:5px 10px calc(5px + env(safe-area-inset-bottom));
+    height:calc(144px + env(safe-area-inset-bottom));min-height:calc(144px + env(safe-area-inset-bottom));
+    grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(36px,1fr));
+    gap:1px 4px;padding:4px 10px calc(4px + env(safe-area-inset-bottom));
     overflow:hidden;overscroll-behavior:none;
   }
-  .dmatch-mobile-nav button,.dmatch-mobile-nav a{min-height:42px;font-size:8px}
+  .dmatch-mobile-nav button,.dmatch-mobile-nav a{min-height:34px;font-size:7px}
   .dmatch-mobile-nav button svg,.dmatch-mobile-nav a svg{width:16px;height:16px}
 }
 @media(max-width:430px){
   .dmatch-workspace .content.dmatch-content{
-    height:calc(100dvh - env(safe-area-inset-top) - 64px - 108px - env(safe-area-inset-bottom));
-    max-height:calc(100dvh - env(safe-area-inset-top) - 64px - 108px - env(safe-area-inset-bottom));
+    height:calc(100dvh - env(safe-area-inset-top) - 64px - 144px - env(safe-area-inset-bottom));
+    max-height:calc(100dvh - env(safe-area-inset-top) - 64px - 144px - env(safe-area-inset-bottom));
     padding-top:21px;
   }
 }
 @media(max-width:390px){
   .dmatch-workspace .content.dmatch-content{
-    height:calc(100dvh - env(safe-area-inset-top) - 62px - 108px - env(safe-area-inset-bottom));
-    max-height:calc(100dvh - env(safe-area-inset-top) - 62px - 108px - env(safe-area-inset-bottom));
+    height:calc(100dvh - env(safe-area-inset-top) - 62px - 144px - env(safe-area-inset-bottom));
+    max-height:calc(100dvh - env(safe-area-inset-top) - 62px - 144px - env(safe-area-inset-bottom));
   }
 }
