@@ -117,6 +117,13 @@ export default function App() {
   useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#0b0d10":"#f4f5f7");localStorage.setItem("dmatch-theme",dark?"dark":"light");},[dark]);
   useEffect(()=>{let alive=true;fetch("/api/session",{credentials:"same-origin"}).then(async r=>({ok:r.ok,data:await r.json()})).then(({ok,data})=>{if(alive&&ok&&data.authenticated){setLoggedIn(true);setAccessGranted(Boolean(data.accessGranted));}}).catch(()=>{}).finally(()=>{if(alive)setAuthChecking(false);});return()=>{alive=false;};},[]);
   useEffect(()=>{scanningRef.current=scanning;},[scanning]);
+  useEffect(()=>{
+    if(!loggedIn||!accessGranted)return;
+    const resumeFeed=()=>{if(document.visibilityState==="visible")feedRef.current?.resume();};
+    document.addEventListener("visibilitychange",resumeFeed);
+    window.addEventListener("pageshow",resumeFeed);
+    return()=>{document.removeEventListener("visibilitychange",resumeFeed);window.removeEventListener("pageshow",resumeFeed);};
+  },[loggedIn,accessGranted]);
   useEffect(()=>{try{localStorage.setItem("dmatch-signals-v1",JSON.stringify(signals.slice(0,80)));}catch{}}
   ,[signals]);
   useEffect(()=>{openSignalSymbolsRef.current=new Set(signals.filter(s=>s.status==="OPEN").map(s=>s.symbol));signals.forEach(s=>{lastSignalAtRef.current[s.symbol]=Math.max(lastSignalAtRef.current[s.symbol]??0,s.createdAt);});},[signals]);
