@@ -735,3 +735,27 @@ body{background:var(--bg);letter-spacing:-.01em}
   .dmatch-start-button{font-size:8px}
   .dmatch-analysis-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+:root[data-theme="dark"]{--red:#56d6a2;--green:#56d6a2;--bg:#0b1110;--panel:#121b18;--panel2:#17231e;--line:#263a31;--text:#f0f7f3;--muted:#84958d;--soft:#bdcbc3;--input:#0e1713;--shadow:0 16px 44px rgba(0,0,0,.18)}
+.dmatch-live-analysis{margin-top:12px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}
+.dmatch-analysis-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.dmatch-analysis-head h2{font:700 15px Manrope;letter-spacing:-.035em;margin:5px 0}
+.dmatch-analysis-head p{font-size:9px;color:var(--muted);margin:0}
+.dmatch-analysis-window{padding:6px 8px;border-radius:20px;background:color-mix(in srgb,var(--red) 12%,var(--panel2));color:var(--red);font:600 7px 'DM Mono';letter-spacing:.08em;white-space:nowrap}
+.dmatch-analysis-prediction{display:flex;align-items:center;gap:14px;margin-top:13px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.dmatch-analysis-prediction>span{font:500 7px 'DM Mono';letter-spacing:.1em;color:var(--muted)}
+.dmatch-analysis-prediction strong{font:750 19px 'DM Mono';color:var(--red);white-space:nowrap}
+.dmatch-analysis-prediction strong i{font-style:normal;color:var(--muted);padding:0 3px}
+.dmatch-analysis-prediction small{font-size:8px;color:var(--muted);margin-left:auto;text-align:right}
+.dmatch-analysis-building{display:grid;gap:7px;margin-top:14px}
+.dmatch-analysis-building b{font-size:10px}
+.dmatch-analysis-building span{font:9px 'DM Mono';color:var(--muted)}
+.dmatch-analysis-building>div{height:4px;border-radius:5px;background:var(--line);overflow:hidden}
+.dmatch-analysis-building i{display:block;height:100%;border-radius:5px;background:var(--red);transition:width .2s ease}
+@media(max-width:820px){
+ .dmatch-live-analysis{padding:13px 11px;margin-top:10px;border-radius:14px}
+ .dmatch-analysis-head h2{font-size:13px}
+ .dmatch-analysis-prediction{flex-wrap:wrap;gap:7px}
+ .dmatch-analysis-prediction>span{width:100%}
+ .dmatch-analysis-prediction small{margin-left:0;text-align:left}
+}
