@@ -77,3 +77,15 @@ Photography is sourced from Unsplash and used under the Unsplash License.
 - [Lorin Both](https://unsplash.com/@lorinboth) — [hand holding a smartphone](https://unsplash.com/photos/a-hand-holds-up-a-smartphone-_Q5HFTpOvDI)
 - [David Cano Soriano](https://unsplash.com/@deivii) — [woman smiling with a phone](https://unsplash.com/photos/a-woman-is-smiling-and-holding-a-cell-phone-tI2hRonW0Q8)
 - [Brian Kungu](https://unsplash.com/@oldceltic) — [woman holding a phone outdoors](https://unsplash.com/photos/a-smiling-woman-holds-a-smartphone-while-standing-outdoors-4EagO5AW0Is)
+
+
+## Live OHLC chart and Strategy AI
+
+- The Markets workspace uses Lightweight Charts with historical and live one-minute OHLC candles from Deriv's public market WebSocket. The chart is interactive and supports touch gestures, zooming and scrolling.
+- Scanner start includes a visible 5–4–3–2–1 entry countdown. The live last quote digit is displayed separately from signal outcomes.
+- The mobile workspace uses a fixed four-item bottom navigation bar; Scanner, Markets, Trade history and Strategy AI are separate views to avoid a single long dashboard.
+- Strategy AI accepts an existing Deriv DBot Blockly XML file, applies natural-language instructions through a server-side OpenAI request, validates the resulting XML and downloads a separate modified file. It never overwrites the original.
+
+### Strategy AI configuration
+
+Set `OPENAI_API_KEY` in the Vercel Production environment and redeploy to enable XML modification. `OPENAI_STRATEGY_MODEL` is optional and defaults to `gpt-4.1-mini`. The endpoint requires the existing signed DMATCH workspace session and private access grant. AI-generated XML must still be opened and tested in Deriv DBot before use.
