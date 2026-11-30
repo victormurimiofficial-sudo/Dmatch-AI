@@ -50,7 +50,7 @@ describe("rolling digit analysis",()=>{
     expect(replay.winRate).toBeNull();
   });
   it("ignores ticks without a valid last digit",()=>{
-    const ticks=digitTicks(risingTransitionPattern());
+    const ticks=digitTicks([...risingTransitionPattern(),9]);
     ticks[50].digit=undefined;
     expect(analyseDigits(ticks)).not.toBeNull();
   });
