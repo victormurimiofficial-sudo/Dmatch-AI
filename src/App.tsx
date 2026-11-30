@@ -163,7 +163,7 @@ export default function App() {
   const selectedMarket=markets.find(m=>m.symbol===selected)??markets[0];const selectedTicks=ticks[selected]??[];
   const replay=useMemo(()=>replayHistorical(selected,selectedTicks.filter(t=>t.historical)),[selected,selectedTicks]);
   const current=selectedTicks.at(-1)?.quote;
-  const changeUp=current!==undefined&&previous!==undefined?current>=previous:true;
+  const previousQuote=selectedTicks.at(-2)?.quote;const changeUp=current!==undefined&&previousQuote!==undefined?current>=previousQuote:true;
   const filteredMarkets=useMemo(()=>markets.filter(m=>(m.display_name+m.symbol).toLowerCase().includes(query.toLowerCase())),[markets,query]);
   const visibleSignals=useMemo(()=>signals.filter(s=>signalFilter==="ALL"||s.status===signalFilter),[signals,signalFilter]);
   const wins=signals.filter(s=>s.status==="WON").length;const losses=signals.filter(s=>s.status==="LOST").length;const settled=wins+losses;
