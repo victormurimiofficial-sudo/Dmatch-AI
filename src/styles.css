@@ -247,3 +247,14 @@ button,input,select{font-family:inherit}
  .app-shell{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
  .topbar{top:env(safe-area-inset-top)}
 }
+
+.bot-upload-row{display:flex;align-items:center;gap:8px;min-width:0}
+.bot-upload-row input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.bot-upload-btn{height:36px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 11px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:7px;font-size:9px;font-weight:700;white-space:nowrap;cursor:pointer}
+.bot-upload-btn:hover{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}
+.bot-loaded,.bot-empty{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:7px 'DM Mono';letter-spacing:.06em;color:var(--muted)}
+.bot-loaded{color:var(--green)}
+.bot-file-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;color:var(--muted)}
+.bot-upload-error{font-size:9px;line-height:1.5;color:var(--red);padding:7px 9px;border:1px solid color-mix(in srgb,var(--red) 35%,var(--line));border-radius:6px;background:color-mix(in srgb,var(--red) 7%,transparent)}
+@media(max-width:820px){.scan-workbench-controls{width:260px}.bot-upload-btn{flex:1}}
+@media(max-width:520px){.scan-workbench-controls{width:100%}.bot-upload-row{width:100%}.bot-upload-btn{height:40px}.bot-file-name{font-size:7px}}
