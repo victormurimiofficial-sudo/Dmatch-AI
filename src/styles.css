@@ -53,3 +53,31 @@
 .welcome-progress button{height:8px;flex:1;padding:3px 0}.welcome-progress button span{height:2px;background:#ffffff65;border-radius:4px}.welcome-progress button.active span,.welcome-progress button.complete span{background:#ff6874;box-shadow:none}
 @media(max-width:680px){.welcome-fullscreen{min-height:100svh}.welcome-overlay{background:linear-gradient(0deg,rgba(5,7,10,.88) 0%,rgba(5,7,10,.48) 48%,rgba(5,7,10,.08) 100%)}.welcome-minimal-header{height:64px;padding:0 20px}.welcome-brand img{width:30px;height:30px}.welcome-minimal-copy{left:22px;bottom:clamp(105px,16vh,150px);width:calc(100% - 44px)}.welcome-minimal-copy h1{font-size:clamp(39px,11vw,55px);margin-bottom:10px}.welcome-minimal-copy p{font-size:13px;max-width:310px}.welcome-minimal-actions{margin-top:20px}.welcome-minimal-footer{left:20px;right:20px;bottom:calc(14px + env(safe-area-inset-bottom));align-items:center}.welcome-minimal-footer>span{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.welcome-background,.welcome-minimal-copy{animation:none}}
+
+/* Final onboarding overrides: image is the entire screen, copy stays quiet */
+html,body,#root{min-height:100%;margin:0}
+.welcome-fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#121418!important;color:#fff!important}
+.welcome-background{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center!important;transform:none!important;border-radius:0!important;z-index:-2!important}
+.welcome-overlay{position:absolute!important;inset:0!important;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.08) 70%),linear-gradient(90deg,rgba(0,0,0,.22),transparent 75%)!important;z-index:-1!important}
+.welcome-minimal-header{position:absolute!important;top:0!important;left:0!important;right:0!important;height:68px!important;padding:0 24px!important;border:0!important;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent)!important}
+.welcome-minimal-copy{position:absolute!important;left:clamp(24px,8vw,100px)!important;right:24px!important;bottom:clamp(112px,17vh,170px)!important;width:auto!important;max-width:650px!important;margin:0!important;padding:0!important;animation:welcome-in .3s ease both}
+.welcome-minimal-count{font-size:9px!important;letter-spacing:.14em!important;margin:0 0 12px!important}
+.welcome-minimal-copy h1{font-size:clamp(36px,7vw,68px)!important;line-height:1.02!important;letter-spacing:-.055em!important;margin:0 0 12px!important;font-weight:750!important}
+.welcome-minimal-copy p{font-size:clamp(12px,1.5vw,15px)!important;line-height:1.55!important;max-width:380px!important;color:#ffffffd9!important}
+.welcome-minimal-actions{margin-top:22px!important;gap:9px!important}
+.welcome-minimal-actions .welcome-back{height:36px!important;padding:0 12px!important;border-radius:4px!important;font-size:10px!important}
+.welcome-minimal-actions .welcome-next{height:36px!important;min-width:112px!important;padding:0 13px!important;border-radius:4px!important;font-size:10px!important;box-shadow:none!important}
+.welcome-minimal-footer{position:absolute!important;left:24px!important;right:24px!important;bottom:calc(17px + env(safe-area-inset-bottom))!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important}
+.welcome-minimal-footer>span{display:none!important}
+.welcome-progress{display:flex!important;gap:5px!important;width:86px!important;margin:0!important}
+.welcome-progress button{height:8px!important;flex:1!important;padding:3px 0!important;border:0!important;background:transparent!important}
+.welcome-progress button span{display:block!important;height:2px!important;border-radius:2px!important;background:#ffffff70!important;box-shadow:none!important}
+.welcome-progress button.active span,.welcome-progress button.complete span{height:2px!important;background:#ff5361!important;box-shadow:none!important}
+@media(max-width:680px){
+ .welcome-minimal-header{height:58px!important;padding:0 20px!important}
+ .welcome-minimal-copy{left:22px!important;right:22px!important;bottom:calc(105px + env(safe-area-inset-bottom))!important}
+ .welcome-minimal-copy h1{font-size:clamp(38px,10.5vw,54px)!important;line-height:1.03!important}
+ .welcome-minimal-copy p{font-size:13px!important;max-width:300px!important}
+ .welcome-minimal-actions{margin-top:18px!important}
+ .welcome-minimal-footer{left:22px!important;bottom:calc(16px + env(safe-area-inset-bottom))!important}
+}
