@@ -22,8 +22,10 @@ function cleanTicks(ticks: Tick[]): Tick[] {
   const sorted = ticks
     .filter(t => Number.isFinite(t.epoch) && Number.isFinite(t.quote) && Number.isInteger(t.digit) && t.digit! >= 0 && t.digit! <= 9)
     .sort((a,b) => a.epoch-b.epoch);
-  const unique = new Map<number,Tick>();
-  for (const tick of sorted) unique.set(tick.epoch,tick);
+  // Deriv timestamps have one-second precision. Keep distinct prices that arrive
+  // within the same second; collapsing by epoch silently deletes real tick events.
+  const unique = new Map<string,Tick>();
+  for (const tick of sorted) unique.set(`${tick.epoch}:${tick.quote}`,tick);
   return [...unique.values()];
 }
 
