@@ -935,3 +935,91 @@ body{background:var(--bg);letter-spacing:-.01em}
  .dmatch-digit-frequency{padding:6px 4px}
  .dmatch-digit-frequency-top strong{font-size:8px}
 }
+
+
+/* Mobile workspace rebuild: one compact fixed rail, no duplicate/hidden navigation. */
+@media (max-width: 820px) {
+  html, body, #root { width:100%; height:100%; min-height:100%; overflow:hidden; }
+  body { overscroll-behavior:none; }
+  .app-shell.dmatch-workspace {
+    width:100%; height:100dvh; min-height:100dvh; overflow:hidden;
+    display:block; position:relative;
+  }
+  .dmatch-workspace .sidebar {
+    display:flex!important; position:fixed!important;
+    top:env(safe-area-inset-top); bottom:env(safe-area-inset-bottom); left:0;
+    width:56px!important; height:auto!important; min-height:0;
+    padding:10px 5px 8px!important; gap:3px!important;
+    align-items:center; overflow:hidden!important;
+    background:var(--panel); border-right:1px solid var(--line);
+    z-index:90;
+  }
+  .dmatch-workspace .side-brand {
+    width:100%; flex:none; justify-content:center;
+    padding:2px 0 13px!important; margin:0;
+  }
+  .dmatch-workspace .side-brand .brand-image { width:32px;height:32px; }
+  .dmatch-workspace .side-brand>div,
+  .dmatch-workspace .side-label,
+  .dmatch-workspace .desktop-tool { display:none!important; }
+  .dmatch-workspace .nav-link {
+    display:flex!important; width:42px!important; min-width:42px;
+    height:42px!important; min-height:42px!important; flex:none;
+    margin:1px 0!important; padding:0!important;
+    justify-content:center; align-items:center; gap:0;
+    border-radius:12px; font-size:0!important;
+  }
+  .dmatch-workspace .nav-link svg { display:block!important; width:18px;height:18px;flex:none; }
+  .dmatch-workspace .nav-link svg:last-child { display:none!important; }
+  .dmatch-workspace .sidebar-bottom {
+    display:flex!important; width:100%; margin-top:auto!important;
+    flex-direction:column; align-items:center; gap:3px;
+  }
+  .dmatch-workspace .main-area {
+    display:flex!important; flex-direction:column;
+    width:calc(100% - 56px)!important; max-width:calc(100% - 56px);
+    height:100dvh!important; min-height:0; margin:0 0 0 56px!important;
+    overflow:hidden;
+  }
+  .dmatch-workspace .topbar {
+    flex:none; width:100%; min-width:0;
+    height:calc(54px + env(safe-area-inset-top))!important;
+    min-height:calc(54px + env(safe-area-inset-top))!important;
+    padding:calc(env(safe-area-inset-top) + 2px) 12px 0!important;
+    overflow:hidden;
+  }
+  .dmatch-workspace .topbar-left { min-width:0; overflow:hidden; }
+  .dmatch-workspace .crumb { min-width:0; overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px; }
+  .dmatch-workspace .topbar-right { flex:none;gap:7px; }
+  .dmatch-workspace .content.dmatch-content {
+    display:block; flex:1 1 auto; width:100%; max-width:100%;
+    height:auto!important; max-height:none!important; min-height:0;
+    margin:0; padding:14px 12px calc(20px + env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important; overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch; overscroll-behavior-y:contain;
+  }
+  .dmatch-workspace .content.dmatch-content>* { min-width:0; max-width:100%; }
+  .dmatch-heading { display:flex; flex-wrap:wrap; align-items:flex-start; }
+  .dmatch-heading>div:first-child { min-width:0; flex:1 1 100%; }
+  .dmatch-feed-state { margin-top:2px; }
+  .dmatch-scan-command { display:grid; grid-template-columns:minmax(0,1fr); }
+  .dmatch-command-actions { min-width:0!important; width:100%; }
+  .dmatch-start-button { width:100%; }
+  .dmatch-market-select,.dmatch-market-select select { width:100%;max-width:none; }
+  .dmatch-analysis-prediction { min-width:0; }
+  .dmatch-analysis-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .dmatch-digit-frequency-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .dmatch-workspace-grid,.dmatch-bottom-grid { grid-template-columns:minmax(0,1fr); }
+  .dmatch-workspace .app-footer { display:none!important; }
+  .dmatch-workspace .scrim { display:none!important; }
+}
+@media (max-width: 390px) {
+  .dmatch-workspace .sidebar { width:52px!important;padding-left:4px!important;padding-right:4px!important; }
+  .dmatch-workspace .main-area { width:calc(100% - 52px)!important;max-width:calc(100% - 52px);margin-left:52px!important; }
+  .dmatch-workspace .content.dmatch-content { padding-left:10px!important;padding-right:10px!important; }
+  .dmatch-workspace .nav-link { width:40px!important;min-width:40px;height:40px!important;min-height:40px!important; }
+  .dmatch-heading h1 { font-size:21px; }
+  .dmatch-digit-frequency-grid { gap:4px; }
+  .dmatch-digit-frequency { padding:6px 4px; }
+  .dmatch-digit-frequency small,.dmatch-digit-frequency em { font-size:5px; }
+}
