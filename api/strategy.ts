@@ -1,9 +1,21 @@
+import { createHmac, timingSafeEqual } from "crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+
+function hasWorkspaceAccess(req:VercelRequest,secret:string){
+  const token=(req.headers.cookie??"").split(";").map(x=>x.trim()).find(x=>x.startsWith("dmatch_session="))?.slice("dmatch_session=".length);
+  if(!token)return false;const [payload,supplied]=token.split(".");if(!payload||!supplied)return false;
+  const expected=createHmac("sha256",secret).update(payload).digest();const actual=Buffer.from(supplied,"base64url");
+  if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return false;
+  try{const data=JSON.parse(Buffer.from(payload,"base64url").toString("utf8"));return typeof data.username==="string"&&data.username.length>0&&data.accessGranted===true&&data.expires>Math.floor(Date.now()/1000);}catch{return false;}
+}
 
 const MAX_XML = 1_000_000;
 export default async function handler(req: VercelRequest,res: VercelResponse) {
   res.setHeader("Cache-Control","no-store, max-age=0");
   if(req.method!=="POST")return res.status(405).json({error:"Method not allowed."});
+  const secret=process.env.DMATCH_SESSION_SECRET??"";
+  if(secret.length<32)return res.status(503).json({error:"Workspace session service is not configured."});
+  if(!hasWorkspaceAccess(req,secret))return res.status(401).json({error:"Sign in and unlock the private workspace before using Strategy AI."});
   const key=process.env.OPENAI_API_KEY;
   if(!key)return res.status(503).json({error:"Strategy AI is not configured yet. Add OPENAI_API_KEY to the Vercel Production environment, then redeploy."});
   const body=typeof req.body==="string"?JSON.parse(req.body):req.body??{};
