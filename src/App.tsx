@@ -99,19 +99,21 @@ export default function App() {
   const [ticks,setTicks]=useState<Record<string,Tick[]>>({});
   const [candles,setCandles]=useState<Record<string,Candle[]>>({});
   const [signals,setSignals]=useState<Signal[]>(()=>{try{const saved=JSON.parse(localStorage.getItem("dmatch-signals-v2")??"[]");return Array.isArray(saved)?saved.slice(0,80):[];}catch{return [];}});
-  const [scanning,setScanning]=useState(false); const [botInfo,setBotInfo]=useState<{name:string;symbol:string;loadedAt:number}|null>(null); const [botError,setBotError]=useState("");
+  const [scanning,setScanning]=useState(false); const [scannerCountdown,setScannerCountdown]=useState<number|null>(null); const [botInfo,setBotInfo]=useState<{name:string;symbol:string;loadedAt:number}|null>(null); const [botError,setBotError]=useState("");
   const [query,setQuery]=useState("");
   const [signalFilter,setSignalFilter]=useState("ALL");
   const [mobileMenu,setMobileMenu]=useState(false);
   const [helpOpen,setHelpOpen]=useState(false);
   const [page,setPage]=useState<"scanner"|"markets"|"history"|"strategy"|"bot">("scanner");
   const [pendingEntrySignal,setPendingEntrySignal]=useState<Signal|null>(null);
-  const feedRef=useRef<DerivFeed|null>(null); const candleFeedRef=useRef<DerivCandleFeed|null>(null); const tickRef=useRef<Record<string,Tick[]>>({});
+  const feedRef=useRef<DerivFeed|null>(null); const candleFeedRef=useRef<DerivCandleFeed|null>(null); const tickRef=useRef<Record<string,Tick[]>>({}); const selectedSymbolRef=useRef(selected);
   const watchSymbols=useMemo(()=>[selected,...markets.map(m=>m.symbol).filter(s=>s!==selected)].slice(0,13),[markets,selected]);
   const signalKeys=useRef(new Set(signals.map(s=>s.id))); const scanningRef=useRef(scanning); const lastSignalAtRef=useRef<Record<string,number>>({}); const openSignalSymbolsRef=useRef(new Set<string>());
   useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#0b0d10":"#f4f5f7");localStorage.setItem("dmatch-theme",dark?"dark":"light");},[dark]);
   useEffect(()=>{let alive=true;fetch("/api/session",{credentials:"same-origin"}).then(async r=>({ok:r.ok,data:await r.json()})).then(({ok,data})=>{if(alive&&ok&&data.authenticated){setLoggedIn(true);setAccessGranted(Boolean(data.accessGranted));}}).catch(()=>{}).finally(()=>{if(alive)setAuthChecking(false);});return()=>{alive=false;};},[]);
   useEffect(()=>{scanningRef.current=scanning;},[scanning]);
+  useEffect(()=>{selectedSymbolRef.current=selected;},[selected]);
+  useEffect(()=>{if(scannerCountdown===null)return;const timer=window.setTimeout(()=>{if(scannerCountdown<=1){setScannerCountdown(null);setScanning(true);}else setScannerCountdown(scannerCountdown-1);},1000);return()=>window.clearTimeout(timer);},[scannerCountdown]);
   useEffect(()=>{
     if(!loggedIn||!accessGranted)return;
     const resumeFeed=()=>{if(document.visibilityState==="visible")feedRef.current?.resume();};
@@ -128,7 +130,7 @@ export default function App() {
       if(!Number.isFinite(tick.quote)||!Number.isFinite(tick.epoch))return;
       const allTicks=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch);const history=allTicks.filter(t=>t.historical).slice(-1001);const live=allTicks.filter(t=>!t.historical).slice(-1000);const next=[...history,...live].sort((a,b)=>a.epoch-b.epoch);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
       if(tick.historical)return;
-      const candidate=scanningRef.current?evaluateMatches(symbol,next):null;
+      const candidate=scanningRef.current&&symbol===selectedSymbolRef.current?evaluateMatches(symbol,next):null;
       if(candidate&&!signalKeys.current.has(candidate.id)&&!openSignalSymbolsRef.current.has(symbol)&&Date.now()-(lastSignalAtRef.current[symbol]??0)>=7000){signalKeys.current.add(candidate.id);lastSignalAtRef.current[symbol]=candidate.createdAt;openSignalSymbolsRef.current.add(symbol);setSignals(old=>[candidate,...old].slice(0,80));setPendingEntrySignal(candidate);}
       setSignals(old=>{let changed=false;const updated=old.map(s=>{if(s.symbol!==symbol||s.status!=="OPEN"||s.id===candidate?.id||tick.epoch*1000<=s.createdAt)return s;changed=true;const observed=(s.observedTicks??0)+1;if(observed<1)return {...s,observedTicks:observed};const won=tick.digit===s.digit;const status:Signal["status"]=won?"WON":"LOST";return {...s,observedTicks:observed,exit:tick.quote,status};});return changed?updated:old;});
     }});
@@ -190,17 +192,18 @@ export default function App() {
   </aside>
   {mobileMenu&&<button className="scrim" onClick={()=>setMobileMenu(false)} aria-label="Close menu"/>}
   <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu-btn" onClick={()=>setMobileMenu(true)}><Menu size={19}/></button><div className="crumb">DMATCH AI <span>/</span> <b>{page==="scanner"?"Matches scanner":page==="markets"?"Markets & chart":page==="history"?"Trade history":page==="bot"?"Digit Match Bot":"Strategy AI"}</b></div></div><div className="topbar-right"><button className="icon-btn" title="Help" aria-expanded={helpOpen} onClick={()=>setHelpOpen(!helpOpen)}><CircleHelp size={18}/></button><button className="icon-btn" title={dark?"Switch to light mode":"Switch to dark mode"} onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><div className="avatar">DM</div></div></header>
-  {helpOpen&&<aside className="help-panel"><div className="help-panel-head"><b>DMATCH scanner guide</b><button className="icon-btn" onClick={()=>setHelpOpen(false)} aria-label="Close help"><X size={15}/></button></div><p><b>Start Matches scan</b> analyses live Deriv synthetic-index ticks and records a candidate only when the historical transition sample meets the engine threshold.</p><p><b>Digit model</b> compares all ten digit frequencies and current-to-next transitions across the 1,000-tick baseline and latest 100-tick window. Model strength is not a win probability.</p><p><b>Signal handling</b> has no artificial countdown. The result is scored on the next live tick; automatic bot entry is immediate when enabled. Manual execution stays available for up to two minutes, but a one-tick signal can become stale quickly.</p></aside>}
+  {helpOpen&&<aside className="help-panel"><div className="help-panel-head"><b>DMATCH scanner guide</b><button className="icon-btn" onClick={()=>setHelpOpen(false)} aria-label="Close help"><X size={15}/></button></div><p><b>Start Matches scan</b> analyses live Deriv synthetic-index ticks and records a candidate only when the historical transition sample meets the engine threshold.</p><p><b>Digit model</b> compares all ten digit frequencies and current-to-next transitions across the 1,000-tick baseline and latest 100-tick window. Model strength is not a win probability.</p><p><b>Signal handling</b> begins after a visible five-second countdown. A qualifying setup is recorded from live tick data and its outcome is checked against the next live tick. A signal is an observation, not a guaranteed trade result.</p></aside>}
   <div className={`content dmatch-content page-${page}`}>
     {page==="strategy"&&<StrategyAI/>}
     <BotRunner signal={pendingEntrySignal} visible={page==="bot"}/>
     {page==="scanner"&&<>
     <section className="dmatch-heading"><div><div className="eyebrow">DERIV SYNTHETIC INTELLIGENCE</div><h1>Matches scanner</h1><p>Find and measure last-digit patterns across the Volatility markets.</p></div><div className="dmatch-feed-state"><span className={connection==="connected"?"live-dot":"idle-dot"}/>{connection==="connected"?"Market data live":connection==="connecting"?"Connecting to market data":connection==="error"?"Market feed error":"Reconnecting"}</div></section>
     <section className={`dmatch-scan-command panel ${scanning?"is-scanning":""}`}>
-      <div className="dmatch-command-main"><div className="dmatch-command-kicker"><span className={scanning?"live-dot":"command-dot"}/>{scanning?"SCANNER RUNNING":"SCANNER READY"}<span className="command-separator"/>13 VOLATILITY MARKETS</div><h2>{scanning?"Analysing live market behaviour":"Find your next Matches setup."}</h2><p>{scanning?"The engine is evaluating incoming ticks against historical last-digit transitions. Qualifying observations appear below.":"Start the scanner to evaluate live tick sequences and surface qualifying Digit Matches patterns."}</p>
+      <div className="dmatch-command-main"><div className="dmatch-command-kicker"><span className={scanning?"live-dot":scannerCountdown!==null?"live-dot":"command-dot"}/>{scanning?"SCANNER RUNNING":scannerCountdown!==null?"STARTING SCANNER":"SCANNER READY"}<span className="command-separator"/>13 VOLATILITY MARKETS</div><h2>{scanning?"Analysing live market behaviour":scannerCountdown!==null?"Preparing your live scan":"Find your next Matches setup."}</h2><p>{scanning?"The engine is evaluating incoming ticks against historical last-digit transitions. Qualifying observations appear below.":scannerCountdown!==null?"The countdown gives you five seconds to prepare. Live analysis begins when it reaches zero.":"Start the scanner to evaluate live tick sequences and surface qualifying Digit Matches patterns."}</p>
         <div className="dmatch-command-foot"><span><b>{signals.length}</b> recorded observations</span><span><b>{signals.filter(s=>s.status==="OPEN").length}</b> awaiting outcome</span><span><b>{settled}</b> settled</span></div><div className="dmatch-live-digit"><span>LIVE LAST DIGIT</span><b>{selectedTicks.at(-1)?.digit??"—"}</b><small>{current===undefined?"Waiting for quote":fmt(current,5)}</small></div>
       </div>
-      <div className="dmatch-command-actions"><button className="dmatch-start-button" onClick={()=>setScanning(value=>!value)}><span className="start-icon">{scanning?<Activity size={19}/>:<Zap size={19}/>}</span>{scanning?"Pause scanner":"Start Matches scan"}<ArrowUpRight size={18}/></button>
+      {scannerCountdown!==null&&<div className="dmatch-countdown-stage" role="status" aria-live="assertive"><div><span>LIVE SCAN BEGINS IN</span><small>Get ready · {selectedMarket?.display_name??selected}</small></div><strong key={scannerCountdown}>{scannerCountdown}</strong><em>SECONDS</em></div>}
+      <div className="dmatch-command-actions"><button className="dmatch-start-button" onClick={()=>{if(scanning){setScanning(false);setScannerCountdown(null);}else if(scannerCountdown!==null){setScannerCountdown(null);}else{setScannerCountdown(5);}}}><span className="start-icon">{scanning?<Activity size={19}/>:<Zap size={19}/>}</span>{scanning?"Pause scanner":scannerCountdown!==null?"Cancel countdown":"Start Matches scan"}<ArrowUpRight size={18}/></button>
         <label className="dmatch-market-label" htmlFor="scan-market">FOCUS MARKET</label><div className="select-wrap dmatch-market-select"><select id="scan-market" value={selected} onChange={e=>setSelected(e.target.value)}>{markets.map(m=><option key={m.symbol} value={m.symbol}>{m.display_name}</option>)}</select><ChevronDown size={15}/></div>
       </div>
     </section>
@@ -232,5 +235,12 @@ export default function App() {
     </section>
     }
     <footer className="app-footer"><span>DMATCH AI <i>·</i> MARKET INTELLIGENCE</span><span>{signals.length} recorded observations</span></footer>
-  </div></main></div>;
+  </div></main>
+  <nav className="dmatch-mobile-dock" aria-label="Primary navigation">
+    <button className={page==="scanner"?"active":""} aria-current={page==="scanner"?"page":undefined} onClick={()=>setPage("scanner")}><LayoutDashboard/><span>Scanner</span></button>
+    <button className={page==="markets"?"active":""} aria-current={page==="markets"?"page":undefined} onClick={()=>setPage("markets")}><Activity/><span>Markets</span></button>
+    <button className={page==="history"?"active":""} aria-current={page==="history"?"page":undefined} onClick={()=>setPage("history")}><Zap/><span>History</span></button>
+    <button className={page==="strategy"?"active":""} aria-current={page==="strategy"?"page":undefined} onClick={()=>setPage("strategy")}><Upload/><span>XML Studio</span></button>
+    <button className={page==="bot"?"active":""} aria-current={page==="bot"?"page":undefined} onClick={()=>setPage("bot")}><Bot/><span>Bot</span></button>
+  </nav></div>;
 }
