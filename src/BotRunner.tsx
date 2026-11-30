@@ -83,12 +83,12 @@ export default function BotRunner({signal,countdown,visible}:Props){
           }
         };
       });
-      setConnected(true);setMessage("Authenticated with Deriv. Reading account balance…");
+      setMessage("Authenticated with Deriv. Reading account balance…");
       const bal=await request({balance:1});
       const details=bal.balance??{};
       setCurrency(String(details.currency??"USD"));
       setBalance(Number.isFinite(Number(details.balance))?Number(details.balance):null);
-      setMessage("Deriv trading connection is ready. Auto-entry is off until you enable it.");
+      setMessage("Deriv trading connection is ready. Auto-entry is off until you enable it.");setConnected(true);
       setToken("");
     }catch(e){setError(e instanceof Error?e.message:"Unable to connect to Deriv.");setMessage("Connection not ready.");socket.current?.close();socket.current=null;setConnected(false);}
     finally{setConnecting(false);}
