@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent 
 import { Activity, ArrowUpRight, ChevronDown, CircleHelp, Eye, EyeOff, Hash, LayoutDashboard, LockKeyhole, LogOut, Menu, Moon, Search, Sun, Upload, X, Zap } from "lucide-react";
 import { DerivFeed, FALLBACK_MARKETS } from "./lib/deriv";
 import { evaluateMatches, replayHistorical } from "./lib/scanner";
+import StrategyAI from "./StrategyAI";
 import type { ConnectionState, Market, Signal, Tick } from "./types";
 
 const fmt = (n: number, digits = 4) => Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: digits }) : "—";
@@ -111,12 +112,15 @@ export default function App() {
   const [signalFilter,setSignalFilter]=useState("ALL");
   const [mobileMenu,setMobileMenu]=useState(false);
   const [helpOpen,setHelpOpen]=useState(false);
+  const [page,setPage]=useState<"scanner"|"markets"|"history"|"strategy">("scanner");
+  const [countdown,setCountdown]=useState<number|null>(null);
   const feedRef=useRef<DerivFeed|null>(null); const tickRef=useRef<Record<string,Tick[]>>({});
   const watchSymbols=useMemo(()=>[selected,...markets.map(m=>m.symbol).filter(s=>s!==selected)].slice(0,13),[markets,selected]);
   const signalKeys=useRef(new Set(signals.map(s=>s.id))); const scanningRef=useRef(scanning); const lastSignalAtRef=useRef<Record<string,number>>({}); const openSignalSymbolsRef=useRef(new Set<string>());
   useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#0b0d10":"#f4f5f7");localStorage.setItem("dmatch-theme",dark?"dark":"light");},[dark]);
   useEffect(()=>{let alive=true;fetch("/api/session",{credentials:"same-origin"}).then(async r=>({ok:r.ok,data:await r.json()})).then(({ok,data})=>{if(alive&&ok&&data.authenticated){setLoggedIn(true);setAccessGranted(Boolean(data.accessGranted));}}).catch(()=>{}).finally(()=>{if(alive)setAuthChecking(false);});return()=>{alive=false;};},[]);
   useEffect(()=>{scanningRef.current=scanning;},[scanning]);
+  useEffect(()=>{if(countdown===null)return;const timer=window.setTimeout(()=>{if(countdown<=1){setScanning(true);setCountdown(null);}else setCountdown(countdown-1);},1000);return()=>window.clearTimeout(timer);},[countdown]);
   useEffect(()=>{
     if(!loggedIn||!accessGranted)return;
     const resumeFeed=()=>{if(document.visibilityState==="visible")feedRef.current?.resume();};
@@ -176,9 +180,10 @@ export default function App() {
   return <div className="app-shell dmatch-workspace"><aside className={`sidebar ${mobileMenu?"sidebar-open":""}`}>
     <div className="brand side-brand"><img className="brand-image" src="/brand-mark.svg" alt="DMATCH AI logo"/><div><strong>DMATCH<span> AI</span></strong><small>MARKET INTELLIGENCE</small></div><button className="mobile-close icon-btn" onClick={()=>setMobileMenu(false)}><X size={18}/></button></div>
     <div className="side-label">WORKSPACE</div>
-    <button className="nav-link active"><LayoutDashboard size={17}/> Scanner</button>
-    <button className="nav-link" onClick={()=>document.getElementById("markets")?.scrollIntoView({behavior:"smooth"})}><Activity size={17}/> Markets</button>
-    <button className="nav-link" onClick={()=>document.getElementById("signals")?.scrollIntoView({behavior:"smooth"})}><Zap size={17}/> Trade history</button>
+    <button className={`nav-link ${page==="scanner"?"active":""}`} onClick={()=>setPage("scanner")}><LayoutDashboard size={17}/> Scanner</button>
+    <button className={`nav-link ${page==="markets"?"active":""}`} onClick={()=>setPage("markets")}><Activity size={17}/> Markets & chart</button>
+    <button className={`nav-link ${page==="history"?"active":""}`} onClick={()=>setPage("history")}><Zap size={17}/> Trade history</button>
+    <button className={`nav-link ${page==="strategy"?"active":""}`} onClick={()=>setPage("strategy")}><Upload size={17}/> Strategy AI</button>
     <div className="side-label side-label-spaced">PREFERENCES</div>
     <button className="nav-link" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>} {dark?"Light appearance":"Dark appearance"}</button>
     <div className="sidebar-bottom"><button className="nav-link logout" onClick={async()=>{await fetch("/api/logout",{method:"POST",credentials:"same-origin"}).catch(()=>{});setLoggedIn(false);setAccessGranted(false);}}><LogOut size={17}/> Sign out</button></div>
@@ -186,13 +191,15 @@ export default function App() {
   {mobileMenu&&<button className="scrim" onClick={()=>setMobileMenu(false)} aria-label="Close menu"/>}
   <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu-btn" onClick={()=>setMobileMenu(true)}><Menu size={19}/></button><div className="crumb">DMATCH AI <span>/</span> <b>Matches scanner</b></div></div><div className="topbar-right"><button className="icon-btn" title="Help" aria-expanded={helpOpen} onClick={()=>setHelpOpen(!helpOpen)}><CircleHelp size={18}/></button><button className="icon-btn" title={dark?"Switch to light mode":"Switch to dark mode"} onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><div className="avatar">DM</div></div></header>
   {helpOpen&&<aside className="help-panel"><div className="help-panel-head"><b>DMATCH scanner guide</b><button className="icon-btn" onClick={()=>setHelpOpen(false)} aria-label="Close help"><X size={15}/></button></div><p><b>Start Matches scan</b> analyses live Deriv synthetic-index ticks and records a candidate only when the historical transition sample meets the engine threshold.</p><p><b>Confidence</b> is a smoothed historical frequency from the observed sample, not a promise or guaranteed probability.</p><p><b>Outcome</b> is recorded against the next live tick for the one-tick Digit Matches contract.</p></aside>}
-  <div className="content dmatch-content">
+  <div className={`content dmatch-content page-${page}`}>
+    {page==="strategy"&&<StrategyAI/>}
+    {page==="scanner"&&<>
     <section className="dmatch-heading"><div><div className="eyebrow">DERIV SYNTHETIC INTELLIGENCE</div><h1>Matches scanner</h1><p>Find and measure last-digit patterns across the Volatility markets.</p></div><div className="dmatch-feed-state"><span className={connection==="connected"?"live-dot":"idle-dot"}/>{connection==="connected"?"Market data live":connection==="connecting"?"Connecting to market data":connection==="error"?"Market feed error":"Reconnecting"}</div></section>
     <section className={`dmatch-scan-command panel ${scanning?"is-scanning":""}`}>
       <div className="dmatch-command-main"><div className="dmatch-command-kicker"><span className={scanning?"live-dot":"command-dot"}/>{scanning?"SCANNER RUNNING":"SCANNER READY"}<span className="command-separator"/>13 VOLATILITY MARKETS</div><h2>{scanning?"Analysing live market behaviour":"Find your next Matches setup."}</h2><p>{scanning?"The engine is evaluating incoming ticks against historical last-digit transitions. Qualifying observations appear below.":"Start the scanner to evaluate live tick sequences and surface qualifying Digit Matches patterns."}</p>
         <div className="dmatch-command-foot"><span><b>{signals.length}</b> recorded observations</span><span><b>{signals.filter(s=>s.status==="OPEN").length}</b> awaiting outcome</span><span><b>{settled}</b> settled</span></div>
       </div>
-      <div className="dmatch-command-actions"><button className="dmatch-start-button" onClick={()=>setScanning(value=>!value)}><span className="start-icon">{scanning?<Activity size={19}/>:<Zap size={19}/>}</span>{scanning?"Pause scanner":"Start Matches scan"}<ArrowUpRight size={18}/></button>
+      <div className="dmatch-command-actions"><button className="dmatch-start-button" onClick={()=>{if(scanning){setScanning(false);setCountdown(null);}else if(countdown===null)setCountdown(5);}}><span className="start-icon">{scanning?<Activity size={19}/>:<Zap size={19}/>}</span>{scanning?"Pause scanner":countdown!==null?`Starting in ${countdown}…`:"Start Matches scan"}<ArrowUpRight size={18}/></button>
         <label className="dmatch-market-label" htmlFor="scan-market">FOCUS MARKET</label><div className="select-wrap dmatch-market-select"><select id="scan-market" value={selected} onChange={e=>setSelected(e.target.value)}>{markets.map(m=><option key={m.symbol} value={m.symbol}>{m.display_name}</option>)}</select><ChevronDown size={15}/></div>
       </div>
     </section>
@@ -200,14 +207,16 @@ export default function App() {
       <div className="dmatch-focus-heading"><div><div className="eyebrow">LATEST MATCHES OBSERVATION</div><h2>{latestSignal?"Detected setup":"Waiting for a qualifying setup"}</h2></div><span className={`dmatch-scan-state ${scanning?"active":""}`}>{scanning?"LIVE SCAN":"SCAN PAUSED"}</span></div>
       {latestSignal?<div className="dmatch-focus-result"><div className="dmatch-digit-block"><span>DIGIT</span><strong>{latestSignal.digit}</strong></div><div className="dmatch-focus-market"><span>{latestSignal.symbol} · DIGIT MATCHES</span><strong>{markets.find(m=>m.symbol===latestSignal.symbol)?.display_name??latestSignal.symbol}</strong><small>{latestSignal.reason}</small></div><div className="dmatch-focus-metric"><span>HISTORICAL ESTIMATE</span><strong>{latestSignal.confidence}%</strong><small>{latestSignal.patternMatches} matching transitions</small></div><div className="dmatch-focus-metric"><span>ENTRY REFERENCE</span><strong>{fmt(latestSignal.reference,5)}</strong><small>One-tick contract</small></div><span className={`outcome ${latestSignal.status.toLowerCase()}`}>{latestSignal.status}</span></div>:<div className="dmatch-focus-empty"><div className="dmatch-empty-mark"><Activity size={21}/></div><div><b>{scanning?"Collecting enough live observations":"Your scan results will appear here"}</b><p>{scanning?"No signal is shown until the model has enough comparable historical transitions. This avoids inventing a setup.":"The scanner needs live market history before it can qualify a pattern. Start the scan when you're ready."}</p></div></div>}
     </section>
-    <section className="dmatch-workspace-grid" id="markets">
+    </>}
+    {page==="markets"&&<section className="dmatch-workspace-grid" id="markets">
       <article className="panel chart-panel dmatch-chart-panel"><div className="panel-header"><div><div className="eyebrow">LIVE PRICE ACTION</div><h2>{selectedMarket?.display_name??"Select a market"}</h2><div className="symbol-line">{selected} <span className="market-tag">SYNTHETIC</span></div></div><div className="dmatch-price-head"><span>LAST QUOTE</span><strong>{current===undefined?"—":fmt(current,5)}</strong><small>{selectedTicks.length?time(selectedTicks.at(-1)!.epoch*1000):"Waiting for market data"}</small></div></div>
         <div className="chart-wrap"><div className="chart-label">LIVE CANDLE CHART <span>5-SECOND INTERVAL</span></div><CandleChart ticks={selectedTicks}/><div className="chart-axis"><span>Earlier</span><span>Latest</span></div></div>
         <div className="dmatch-chart-bottom"><div className="dmatch-market-switch"><label htmlFor="chart-market">CHART MARKET</label><div className="select-wrap"><select id="chart-market" value={selected} onChange={e=>setSelected(e.target.value)}>{markets.map(m=><option key={m.symbol} value={m.symbol}>{m.display_name}</option>)}</select><ChevronDown size={15}/></div></div><div className="dmatch-price-direction"><span className={changeUp?"text-green":"text-red"}>{current===undefined?"Awaiting quote":changeUp?"Latest tick higher":"Latest tick lower"}</span></div></div>
       </article>
       <article className="panel market-list-panel dmatch-market-panel"><div className="panel-header compact"><div><div className="eyebrow">AVAILABLE INSTRUMENTS</div><h2>Volatility markets <span className="count-badge">{markets.length}</span></h2></div><button className="icon-btn" title="Focus market search" onClick={()=>document.querySelector<HTMLInputElement>(".market-search input")?.focus()}><Search size={17}/></button></div><div className="market-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search markets..."/></div><div className="market-list">{filteredMarkets.map(m=>{const arr=ticks[m.symbol]??[];const last=arr.at(-1)?.quote;return <button key={m.symbol} className={`market-row ${selected===m.symbol?"selected":""}`} onClick={()=>setSelected(m.symbol)}><span className="market-icon"><Activity size={15}/></span><span className="market-name"><b>{m.display_name}</b><small>{m.symbol}</small></span><span className="market-quote"><b>{last===undefined?"—":fmt(last,3)}</b><small>{arr.length?"Latest quote":"Waiting for data"}</small></span></button>;})}</div></article>
     </section>
-    <section className="dmatch-bottom-grid">
+    </section>}
+    {page==="history"&&<section className="dmatch-bottom-grid">
       <article className="panel dmatch-history-panel" id="signals"><div className="panel-header compact"><div><div className="eyebrow">RECORDED OUTCOMES</div><h2>Signal history</h2></div><div className="signal-tools"><select value={signalFilter} onChange={e=>setSignalFilter(e.target.value)} aria-label="Filter signal history"><option value="ALL">All</option><option value="OPEN">Open</option><option value="WON">Won</option><option value="LOST">Lost</option></select><span className="count-badge">{visibleSignals.length}</span></div></div>
         <div className="dmatch-history-summary"><div><span>WON</span><b>{wins}</b></div><div><span>LOST</span><b>{losses}</b></div><div><span>OBSERVED WIN RATE</span><b>{winRate===null?"—":winRate+"%"}</b></div></div>
         {visibleSignals.length===0?<div className="empty-state"><div className="empty-icon"><Activity size={21}/></div><b>{signals.length===0?"No recorded setups yet":"No results in this filter"}</b><p>{signals.length===0?"Qualifying scanner observations and their next-tick outcomes will be recorded here.":"Choose another outcome filter to view recorded setups."}</p></div>:<div className="signal-list">{visibleSignals.slice(0,12).map(s=><div className="signal-row" key={s.id}><div className="signal-direction matches"><Hash size={17}/></div><div className="signal-detail"><b>{s.symbol} <span>MATCHES {s.digit}</span></b><small>{s.reason} · {time(s.createdAt)}</small><small>Entry {fmt(s.reference,5)} · Exit {s.exit===undefined?"Pending":fmt(s.exit,5)} · 1 tick</small></div><div className="signal-score"><b>{s.confidence}%</b><small>sample estimate</small></div><span className={`outcome ${s.status.toLowerCase()}`}>{s.status}</span></div>)}</div>}
@@ -216,6 +225,12 @@ export default function App() {
         <div className="dmatch-xml-tools"><div><b>Deriv DBot XML</b><small>Optional · validate a Digit Matches bot configuration</small></div><label className="bot-upload-btn" htmlFor="matches-xml"><Upload size={15}/>{botInfo?"Replace XML":"Load XML"}</label><input id="matches-xml" type="file" accept=".xml,text/xml,application/xml" onChange={handleBotUpload}/></div>{botInfo&&<div className="bot-file-name">{botInfo.name} · {botInfo.symbol}</div>}{botError&&<div className="bot-upload-error" role="alert">{botError}</div>}
       </article>
     </section>
+    </section>}
     <footer className="app-footer"><span>DMATCH AI <i>·</i> MARKET INTELLIGENCE</span><span>{signals.length} recorded observations</span></footer>
-  </div></main></div>;
+  </div><nav className="dmatch-mobile-nav" aria-label="Main navigation">
+    <button className={page==="scanner"?"active":""} onClick={()=>setPage("scanner")}><LayoutDashboard size={18}/><span>Scanner</span></button>
+    <button className={page==="markets"?"active":""} onClick={()=>setPage("markets")}><Activity size={18}/><span>Markets</span></button>
+    <button className={page==="history"?"active":""} onClick={()=>setPage("history")}><Zap size={18}/><span>History</span></button>
+    <button className={page==="strategy"?"active":""} onClick={()=>setPage("strategy")}><Upload size={18}/><span>Strategy AI</span></button>
+  </nav></main></div>;
 }
