@@ -1,53 +1,57 @@
 import { describe, expect, it } from "vitest";
-import { evaluateMatches, replayHistorical } from "./scanner";
+import { analyseDigits, evaluateMatches, replayHistorical } from "./scanner";
 import type { Tick } from "../types";
 
-function digitTicks(digits: number[], historical = false): Tick[] {
-  return digits.map((digit, index) => ({
-    epoch: index + 1,
-    quote: 1000 + index / 100,
-    digit,
-    historical
-  }));
+function digitTicks(digits:number[],historical=false):Tick[]{
+  return digits.map((digit,index)=>({epoch:index+1,quote:1000+index/100,digit,historical}));
+}
+function risingTransitionPattern(){
+  const digits=Array.from({length:1000},(_,i)=>i%10);
+  let nineCount=0;
+  for(let i=0;i<digits.length-1;i++){
+    if(digits[i]===9){
+      nineCount++;
+      if(i>=900||nineCount%2===0)digits[i+1]=1;
+    }
+  }
+  digits[digits.length-1]=9;
+  return digits;
 }
 
-describe("evaluateMatches", () => {
-  it("waits for a useful tick sample", () => {
-    expect(evaluateMatches("R_100", digitTicks(Array(79).fill(7)))).toBeNull();
+describe("rolling digit analysis",()=>{
+  it("waits until the complete 1000-tick baseline exists",()=>{
+    expect(analyseDigits(digitTicks(Array(999).fill(7)))).toBeNull();
+    expect(evaluateMatches("R_100",digitTicks(Array(999).fill(7)))).toBeNull();
   });
-
-  it("selects the most frequent next digit after the current digit", () => {
-    const digits = Array.from({ length: 100 }, (_, i) => i % 2 === 0 ? 7 : 3);
-    digits.push(7);
-    const signal = evaluateMatches("R_100", digitTicks(digits));
+  it("reports the strongest current-to-next digit transition and recent frequency change",()=>{
+    const analysis=analyseDigits(digitTicks(risingTransitionPattern()));
+    expect(analysis).not.toBeNull();
+    expect(analysis?.sampleSize).toBe(1000);
+    expect(analysis?.recentSampleSize).toBe(100);
+    expect(analysis?.currentDigit).toBe(9);
+    expect(analysis?.targetDigit).toBe(1);
+    expect(analysis?.recentFrequency).toBeGreaterThan(analysis?.targetFrequency??100);
+  });
+  it("qualifies a signal only after the long and short window rules pass",()=>{
+    const signal=evaluateMatches("R_100",digitTicks(risingTransitionPattern()));
     expect(signal?.direction).toBe("MATCHES");
-    expect(signal?.digit).toBe(3);
-    expect(signal?.confidence).toBe(85);
+    expect(signal?.digit).toBe(1);
+    expect(signal?.sampleSize).toBe(1000);
+    expect(signal?.recentSampleSize).toBe(100);
     expect(signal?.status).toBe("OPEN");
   });
-
-  it("requires at least twelve matching historical transitions", () => {
-    const digits = Array.from({ length: 80 }, (_, i) => i < 22 ? (i % 2 === 0 ? 7 : 3) : 0);
-    digits[79] = 7;
-    expect(evaluateMatches("R_100", digitTicks(digits))).toBeNull();
+  it("does not mix live ticks into historical replay",()=>{
+    const digits=risingTransitionPattern();
+    expect(replayHistorical("R_100",digitTicks(digits,false)).trades).toBe(0);
   });
-
-  it("settles replay observations against the next tick only", () => {
-    const digits = Array.from({ length: 160 }, (_, i) => i % 2 === 0 ? 7 : 3);
-    const replay = replayHistorical("R_100", digitTicks(digits, true));
-    expect(replay.trades).toBeGreaterThan(0);
-    expect(replay.wins).toBe(replay.trades);
-    expect(replay.winRate).toBe(100);
+  it("does not count a replay result without a following tick",()=>{
+    const replay=replayHistorical("R_100",digitTicks(risingTransitionPattern(),true));
+    expect(replay.trades).toBe(0);
+    expect(replay.winRate).toBeNull();
   });
-
-  it("does not mix live ticks into historical replay", () => {
-    const digits = Array.from({ length: 160 }, (_, i) => i % 2 === 0 ? 7 : 3);
-    expect(replayHistorical("R_100", digitTicks(digits, false)).trades).toBe(0);
-  });
-
-  it("ignores ticks without a valid last digit", () => {
-    const ticks = digitTicks(Array.from({ length: 120 }, (_, i) => i % 2 === 0 ? 7 : 3));
-    ticks[50].digit = undefined;
-    expect(evaluateMatches("R_100", ticks)).not.toBeNull();
+  it("ignores ticks without a valid last digit",()=>{
+    const ticks=digitTicks(risingTransitionPattern());
+    ticks[50].digit=undefined;
+    expect(analyseDigits(ticks)).not.toBeNull();
   });
 });
