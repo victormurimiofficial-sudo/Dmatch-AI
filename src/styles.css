@@ -833,3 +833,6 @@ body{background:var(--bg);letter-spacing:-.01em}
 
 .strategy-preset{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:31px;margin-top:12px;padding:0 10px;border:1px solid color-mix(in srgb,var(--red) 35%,var(--line));border-radius:9px;background:color-mix(in srgb,var(--red) 7%,var(--panel));color:var(--red);font-size:8px;font-weight:650}
 .strategy-preset:hover{background:color-mix(in srgb,var(--red) 13%,var(--panel))}
+
+.strategy-open-deriv{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:9px;padding:11px;border:1px solid var(--line);border-radius:10px;color:var(--red);font-size:9px;font-weight:650;text-decoration:none;background:var(--panel2)}
+.strategy-open-deriv:hover{border-color:var(--red)}
