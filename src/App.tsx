@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Activity, ArrowUpRight, ChevronDown, CircleHelp, Command, Eye, EyeOff, Gauge, Hash, LayoutDashboard, LockKeyhole, LogOut, Menu, Moon, Radio, Search, Sun, TrendingDown, TrendingUp, X, Zap } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Activity, ArrowUpRight, ChevronDown, CircleHelp, Command, Eye, EyeOff, Gauge, Hash, LayoutDashboard, LockKeyhole, LogOut, Menu, Moon, Radio, Search, Sun, TrendingDown, TrendingUp, Upload, X, Zap } from "lucide-react";
 import { DerivFeed, FALLBACK_MARKETS } from "./lib/deriv";
 import { evaluateMatches, replayHistorical } from "./lib/scanner";
 import type { ConnectionState, Market, Signal, Tick } from "./types";
@@ -106,7 +106,7 @@ export default function App() {
   const [selected,setSelected]=useState("R_100");
   const [ticks,setTicks]=useState<Record<string,Tick[]>>({});
   const [signals,setSignals]=useState<Signal[]>(()=>{try{const saved=JSON.parse(localStorage.getItem("dmatch-signals-v2")??"[]");return Array.isArray(saved)?saved.slice(0,80):[];}catch{return [];}});
-  const [scanning,setScanning]=useState(false);
+  const [scanning,setScanning]=useState(false); const [botInfo,setBotInfo]=useState<{name:string;symbol:string;loadedAt:number}|null>(null); const [botError,setBotError]=useState("");
   const [query,setQuery]=useState("");
   const [signalFilter,setSignalFilter]=useState("ALL");
   const [mobileMenu,setMobileMenu]=useState(false);
@@ -133,6 +133,26 @@ export default function App() {
     feedRef.current=feed;feed.connect();return()=>{feed.disconnect();feedRef.current=null;};
   },[loggedIn,accessGranted]);
   useEffect(()=>{if(!loggedIn||!accessGranted||connection!=="connected")return;feedRef.current?.setSubscriptions(watchSymbols);},[loggedIn,accessGranted,connection,watchSymbols]);
+  const handleBotUpload=async(event:ChangeEvent<HTMLInputElement>)=>{
+    const file=event.target.files?.[0]; if(!file)return;
+    setBotError(""); setBotInfo(null);
+    if(!file.name.toLowerCase().endsWith(".xml")){setBotError("Choose a Deriv DBot .xml file.");event.target.value="";return;}
+    try{
+      const source=await file.text();
+      const xml=new DOMParser().parseFromString(source,"application/xml");
+      if(xml.querySelector("parsererror"))throw new Error("This XML file could not be read.");
+      const field=(name:string)=>Array.from(xml.querySelectorAll("field")).find(node=>node.getAttribute("name")===name)?.textContent?.trim()??"";
+      const category=field("TRADETYPECAT_LIST").toLowerCase();
+      const tradeType=field("TRADETYPE_LIST").toLowerCase();
+      const contract=field("TYPE_LIST").toUpperCase();
+      const symbol=field("SYMBOL_LIST");
+      if(category!=="digits"||tradeType!=="matchesdiffers"||contract!=="DIGITMATCH")throw new Error("This bot is not configured for Digit Matches. Upload a DBot XML set to Digits → Matches.");
+      if(!symbol)throw new Error("The XML does not specify a Deriv market symbol.");
+      setBotInfo({name:file.name,symbol,loadedAt:Date.now()});
+      if(markets.some(m=>m.symbol===symbol))setSelected(symbol);
+    }catch(error){setBotError(error instanceof Error?error.message:"Unable to validate this DBot XML.");}
+    event.target.value="";
+  };
   const selectedMarket=markets.find(m=>m.symbol===selected)??markets[0];const selectedTicks=ticks[selected]??[];
   const replay=useMemo(()=>replayHistorical(selected,selectedTicks.filter(t=>t.historical)),[selected,selectedTicks]);
   const bestMatches=useMemo(()=>markets.map(m=>({market:m,signal:evaluateMatches(m.symbol,ticks[m.symbol]??[])})).filter(item=>item.signal!==null).sort((a,b)=>(b.signal?.confidence??0)-(a.signal?.confidence??0)||(b.signal?.patternMatches??0)-(a.signal?.patternMatches??0))[0]??null,[markets,ticks]);
@@ -158,8 +178,12 @@ export default function App() {
     <div className="scan-workbench-meta"><span className={connection==="connected"?"live-dot":"idle-dot"}/>{connection==="connected"?"LIVE DERIV FEED":connection==="connecting"?"CONNECTING TO DERIV":"WAITING FOR MARKET FEED"}<span className="meta-divider"/>{selectedMarket?.symbol??selected}<span className="meta-divider"/>BEST: {bestMatches?`${bestMatches.market.symbol} · DIGIT ${bestMatches.signal?.digit}`:"Building sample"}</div>
   </div>
   <div className="scan-workbench-controls">
-    <label htmlFor="scan-market">MARKET</label>
+    <label htmlFor="scan-market">ANALYSIS MARKET</label>
     <div className="select-wrap"><select id="scan-market" value={selected} onChange={e=>setSelected(e.target.value)}>{markets.map(m=><option key={m.symbol} value={m.symbol}>{m.display_name}</option>)}</select><ChevronDown size={15}/></div>
+    <label htmlFor="matches-xml">DERIV DBOT XML · OPTIONAL</label>
+    <div className="bot-upload-row"><label className="bot-upload-btn" htmlFor="matches-xml"><Upload size={15}/>{botInfo?"Replace XML bot":"Load Matches XML"}</label><input id="matches-xml" type="file" accept=".xml,text/xml,application/xml" onChange={handleBotUpload}/><span className={botInfo?"bot-loaded":"bot-empty"}>{botInfo?"READY · "+botInfo.symbol:"No bot loaded"}</span></div>
+    {botInfo&&<div className="bot-file-name" title={botInfo.name}>{botInfo.name}</div>}
+    {botError&&<div className="bot-upload-error" role="alert">{botError}</div>}
     <button className="scan-primary" onClick={()=>setScanning(value=>!value)}><span>{scanning?<Activity size={18}/>:<Zap size={18}/>}</span>{scanning?"Pause live scan":"Start Matches scan"}<ArrowUpRight size={17}/></button>
   </div>
 </section>
