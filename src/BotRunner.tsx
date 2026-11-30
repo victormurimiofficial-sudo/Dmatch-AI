@@ -159,6 +159,6 @@ export default function BotRunner({signal,countdown,visible}:Props){
         <div className="bot-trade-history">{history.length?history.map(row=><div className="bot-trade-row" key={row.id}><div><b>{row.symbol} · MATCH {row.digit}</b><small>Stake {row.stake.toFixed(2)} {currency} · #{row.id}</small></div><span className={row.status==="WON"?"positive":row.status==="LOST"?"negative":""}>{row.status}{row.profit===undefined?"":` · ${row.profit.toFixed(2)}`}</span></div>):<div className="bot-empty-history"><XCircle size={19}/><span>No contracts placed in this session.</span></div>}</div>
       </article>
     </div>
-    <p className="bot-disclaimer">Automated trading can lose money. This engine does not prevent losses or guarantee an advantage. Start on a Deriv demo account, verify the account and stake, and only enable automatic entry when you understand the risk.</p>
+    <p className="bot-disclaimer">Automated trading can lose money; this engine cannot prevent losses or guarantee an advantage. Start on a Deriv demo account. The trade cap and stop-loss are per app session. Keep Dmatch open while the bot is active; closing the app ends its live trading connection.</p>
   </section>;
 }
