@@ -1,6 +1,8 @@
 import type { Signal, Tick } from "../types";
 
+export type DigitMetric = {digit:number;baselineFrequency:number;recentFrequency:number;frequencyLift:number;transitionRate:number;recentTransitionRate:number;transitionSamples:number;recentTransitionSamples:number};
 export type DigitAnalysis = {
+  digitStats: DigitMetric[];
   sampleSize: number;
   recentSampleSize: number;
   targetFrequency: number;
@@ -67,6 +69,7 @@ export function analyseDigits(ticks: Tick[]): DigitAnalysis | null {
   const best=candidates[0];
   if(!best)return null;
   return {
+    digitStats:candidates.slice().sort((a,b)=>a.targetDigit-b.targetDigit).map(item=>({digit:item.targetDigit,baselineFrequency:Math.round(item.targetFrequency*1000)/10,recentFrequency:Math.round(item.recentFrequency*1000)/10,frequencyLift:Math.round(item.frequencyLift*100)/100,transitionRate:Math.round(item.longTransition.rate*1000)/10,recentTransitionRate:Math.round(item.recentTransition.rate*1000)/10,transitionSamples:item.longTransition.contexts,recentTransitionSamples:item.recentTransition.contexts})),
     sampleSize:all.length,recentSampleSize:recent.length,
     targetFrequency:Math.round(best.targetFrequency*1000)/10,
     recentFrequency:Math.round(best.recentFrequency*1000)/10,
