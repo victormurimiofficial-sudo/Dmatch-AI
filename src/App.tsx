@@ -4,22 +4,12 @@ import { DerivFeed, FALLBACK_MARKETS } from "./lib/deriv";
 import { DerivCandleFeed, type Candle } from "./lib/candles";
 import { evaluateMatches, replayHistorical } from "./lib/scanner";
 import StrategyAI from "./StrategyAI";
+import LiveCandleChart from "./components/LiveCandleChart";
 import type { ConnectionState, Market, Signal, Tick } from "./types";
 
 const fmt = (n: number, digits = 4) => Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: digits }) : "—";
 const time = (stamp: number) => new Date(stamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-function CandleChart({ candles }: { candles: Candle[] }) {
-  const rows=candles.filter(c=>Number.isFinite(c.epoch)&&Number.isFinite(c.open)&&Number.isFinite(c.high)&&Number.isFinite(c.low)&&Number.isFinite(c.close)).slice(-72);
-  if(rows.length<3)return <div className="candle-empty">Loading Deriv historical OHLC candles…</div>;
-  const min=Math.min(...rows.map(c=>c.low)),max=Math.max(...rows.map(c=>c.high));
-  const span=max-min||Math.max(Math.abs(max)*0.00001,0.00001);
-  const y=(v:number)=>286-((v-min)/span)*250;
-  const step=1000/rows.length,width=Math.max(3,Math.min(11,step*.62));
-  return <svg className="candle-chart" viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-label="Live Deriv one-minute OHLC candlestick chart">
-    {[0,1,2,3,4].map(i=><line key={i} x1="0" x2="1000" y1={24+i*62} y2={24+i*62} className="candle-gridline"/>)}
-    {rows.map((c,i)=>{const x=(i+.5)*step,up=c.close>=c.open,top=y(Math.max(c.open,c.close)),bottom=y(Math.min(c.open,c.close));return <g key={c.epoch} className={up?"candle-up":"candle-down"}><line x1={x} x2={x} y1={y(c.high)} y2={y(c.low)} className="candle-wick"/><rect x={x-width/2} y={top} width={width} height={Math.max(1.5,bottom-top)} rx="1" className="candle-body"/></g>;})}
-  </svg>;
-}
+
 function Login({ onLocalAuth, onReplayIntro }: { onLocalAuth: (username: string) => Promise<string | null>; onReplayIntro: () => void }) {
   const [mode,setMode]=useState<"signin"|"create">("signin");
   const [username,setUsername]=useState(""); const [password,setPassword]=useState("");
@@ -202,7 +192,7 @@ export default function App() {
     </>}
     {page==="markets"&&<section className="dmatch-workspace-grid" id="markets">
       <article className="panel chart-panel dmatch-chart-panel"><div className="panel-header"><div><div className="eyebrow">LIVE PRICE ACTION</div><h2>{selectedMarket?.display_name??"Select a market"}</h2><div className="symbol-line">{selected} <span className="market-tag">SYNTHETIC</span></div></div><div className="dmatch-price-head"><span>LAST QUOTE</span><strong>{current===undefined?"—":fmt(current,5)}</strong><small>{selectedTicks.length?time(selectedTicks.at(-1)!.epoch*1000):"Waiting for market data"}</small></div></div>
-        <div className="chart-wrap"><div className="chart-label">DERIV LIVE OHLC <span>1-MINUTE CANDLES · HISTORICAL + LIVE</span></div><CandleChart candles={candles[selected]??[]}/><div className="chart-axis"><span>Earlier</span><span>Latest</span></div></div>
+        <div className="chart-wrap"><div className="chart-label">DERIV LIVE OHLC <span>1-MINUTE CANDLES · HISTORICAL + LIVE</span></div><LiveCandleChart candles={candles[selected]??[]} dark={dark}/><div className="chart-axis"><span>Earlier</span><span>Latest</span></div></div>
         <div className="dmatch-chart-bottom"><div className="dmatch-market-switch"><label htmlFor="chart-market">CHART MARKET</label><div className="select-wrap"><select id="chart-market" value={selected} onChange={e=>setSelected(e.target.value)}>{markets.map(m=><option key={m.symbol} value={m.symbol}>{m.display_name}</option>)}</select><ChevronDown size={15}/></div></div><div className="dmatch-price-direction"><span className={changeUp?"text-green":"text-red"}>{current===undefined?"Awaiting quote":changeUp?"Latest tick higher":"Latest tick lower"}</span></div></div>
       </article>
       <article className="panel market-list-panel dmatch-market-panel"><div className="panel-header compact"><div><div className="eyebrow">AVAILABLE INSTRUMENTS</div><h2>Volatility markets <span className="count-badge">{markets.length}</span></h2></div><button className="icon-btn" title="Focus market search" onClick={()=>document.querySelector<HTMLInputElement>(".market-search input")?.focus()}><Search size={17}/></button></div><div className="market-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search markets..."/></div><div className="market-list">{filteredMarkets.map(m=>{const arr=ticks[m.symbol]??[];const last=arr.at(-1)?.quote;return <button key={m.symbol} className={`market-row ${selected===m.symbol?"selected":""}`} onClick={()=>setSelected(m.symbol)}><span className="market-icon"><Activity size={15}/></span><span className="market-name"><b>{m.display_name}</b><small>{m.symbol}</small></span><span className="market-quote"><b>{last===undefined?"—":fmt(last,3)}</b><small>{arr.length?"Latest quote":"Waiting for data"}</small></span></button>;})}</div></article>
