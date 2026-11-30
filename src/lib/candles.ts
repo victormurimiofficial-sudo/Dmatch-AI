@@ -24,8 +24,9 @@ export class DerivCandleFeed {
   private handle(data:Record<string,any>){
     if(data.error){this.onState("error");return;}
     const requested=String(data.echo_req?.ticks_history??data.ohlc?.symbol??this.symbol);
-    if(data.msg_type==="history"&&Array.isArray(data.candles)){
-      const rows=data.candles.map((x:any)=>({epoch:Number(x.epoch),open:Number(x.open),high:Number(x.high),low:Number(x.low),close:Number(x.close)})).filter(valid);
+    if(data.msg_type==="history"&&(Array.isArray(data.candles)||Array.isArray(data.history?.candles))){
+      const raw=Array.isArray(data.candles)?data.candles:data.history.candles;
+      const rows=raw.map((x:any)=>({epoch:Number(x.epoch),open:Number(x.open),high:Number(x.high),low:Number(x.low),close:Number(x.close)})).filter(valid);
       this.onCandles(requested,rows);return;
     }
     if(data.msg_type==="ohlc"&&data.ohlc){
