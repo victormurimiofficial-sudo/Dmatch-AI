@@ -85,4 +85,4 @@ Set `OPENAI_API_KEY` in the Vercel Production environment and redeploy to enable
 
 ### Digit Match Bot connection
 
-The execution panel requires a Deriv personal access token with the **trade** scope, your Deriv application ID and the account ID to trade. The app sends the token to the authenticated `/api/deriv-otp` route only to request a short-lived trading WebSocket URL; it does not save the token. Automatic entry is off by default. Test on a demo account first and verify your stake and session limits before enabling it. The Dmatch model cannot prevent losses or guarantee a profitable result.
+The execution panel requires a Deriv personal access token with the **read** and **trade** scopes, your Deriv application ID and the account ID to trade. The app sends the token to the authenticated `/api/deriv-otp` route only to request a short-lived trading WebSocket URL; it does not save the token. Automatic entry is off by default. Test on a demo account first and verify your stake and session limits before enabling it. The Dmatch model cannot prevent losses or guarantee a profitable result.
