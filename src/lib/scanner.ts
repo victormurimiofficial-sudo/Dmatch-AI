@@ -24,14 +24,15 @@ export function evaluateMatches(symbol: string, ticks: Tick[]): Signal | null {
     .sort((a,b) => b.count - a.count || a.digit - b.digit);
   const best = ranked[0];
   if (!best || best.count < 12) return null;
-  const hitRate = best.count / ranked.reduce((sum,item)=>sum+item.count,0);
-  const confidence = Math.round(hitRate * 100);
+  const totalTransitions = ranked.reduce((sum,item)=>sum+item.count,0);
+  // A uniform Beta(1,9) prior keeps small samples from displaying misleading 100% confidence.
+  const confidence = Math.round(((best.count + 1) / (totalTransitions + 10)) * 100);
   const reference = usable[usable.length - 1].quote;
   const createdAt = Date.now();
   return {
     id: `${symbol}-MATCH-${currentDigit}-${best.digit}-${usable[usable.length - 1].epoch}`,
     symbol, direction: "MATCHES", digit: best.digit, reference, createdAt, confidence,
-    reason: `Digit ${currentDigit} context · ${best.count} historical transitions · observed hit rate`,
+    reason: `Digit ${currentDigit} context · ${best.count} historical transitions · smoothed historical estimate`,
     patternMatches: best.count, repeatWinRate: confidence, status: "OPEN", observedTicks: 0
   };
 }
