@@ -99,19 +99,21 @@ export default function App() {
   const [ticks,setTicks]=useState<Record<string,Tick[]>>({});
   const [candles,setCandles]=useState<Record<string,Candle[]>>({});
   const [signals,setSignals]=useState<Signal[]>(()=>{try{const saved=JSON.parse(localStorage.getItem("dmatch-signals-v2")??"[]");return Array.isArray(saved)?saved.slice(0,80):[];}catch{return [];}});
-  const [scanning,setScanning]=useState(false); const [botInfo,setBotInfo]=useState<{name:string;symbol:string;loadedAt:number}|null>(null); const [botError,setBotError]=useState("");
+  const [scanning,setScanning]=useState(false); const [scannerCountdown,setScannerCountdown]=useState<number|null>(null); const [botInfo,setBotInfo]=useState<{name:string;symbol:string;loadedAt:number}|null>(null); const [botError,setBotError]=useState("");
   const [query,setQuery]=useState("");
   const [signalFilter,setSignalFilter]=useState("ALL");
   const [mobileMenu,setMobileMenu]=useState(false);
   const [helpOpen,setHelpOpen]=useState(false);
   const [page,setPage]=useState<"scanner"|"markets"|"history"|"strategy"|"bot">("scanner");
   const [pendingEntrySignal,setPendingEntrySignal]=useState<Signal|null>(null);
-  const feedRef=useRef<DerivFeed|null>(null); const candleFeedRef=useRef<DerivCandleFeed|null>(null); const tickRef=useRef<Record<string,Tick[]>>({});
+  const feedRef=useRef<DerivFeed|null>(null); const candleFeedRef=useRef<DerivCandleFeed|null>(null); const tickRef=useRef<Record<string,Tick[]>>({}); const selectedSymbolRef=useRef(selected);
   const watchSymbols=useMemo(()=>[selected,...markets.map(m=>m.symbol).filter(s=>s!==selected)].slice(0,13),[markets,selected]);
   const signalKeys=useRef(new Set(signals.map(s=>s.id))); const scanningRef=useRef(scanning); const lastSignalAtRef=useRef<Record<string,number>>({}); const openSignalSymbolsRef=useRef(new Set<string>());
   useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#0b0d10":"#f4f5f7");localStorage.setItem("dmatch-theme",dark?"dark":"light");},[dark]);
   useEffect(()=>{let alive=true;fetch("/api/session",{credentials:"same-origin"}).then(async r=>({ok:r.ok,data:await r.json()})).then(({ok,data})=>{if(alive&&ok&&data.authenticated){setLoggedIn(true);setAccessGranted(Boolean(data.accessGranted));}}).catch(()=>{}).finally(()=>{if(alive)setAuthChecking(false);});return()=>{alive=false;};},[]);
   useEffect(()=>{scanningRef.current=scanning;},[scanning]);
+  useEffect(()=>{selectedSymbolRef.current=selected;},[selected]);
+  useEffect(()=>{if(scannerCountdown===null)return;const timer=window.setTimeout(()=>{if(scannerCountdown<=1){setScannerCountdown(null);setScanning(true);}else setScannerCountdown(scannerCountdown-1);},1000);return()=>window.clearTimeout(timer);},[scannerCountdown]);
   useEffect(()=>{
     if(!loggedIn||!accessGranted)return;
     const resumeFeed=()=>{if(document.visibilityState==="visible")feedRef.current?.resume();};
@@ -128,7 +130,7 @@ export default function App() {
       if(!Number.isFinite(tick.quote)||!Number.isFinite(tick.epoch))return;
       const allTicks=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch);const history=allTicks.filter(t=>t.historical).slice(-1001);const live=allTicks.filter(t=>!t.historical).slice(-1000);const next=[...history,...live].sort((a,b)=>a.epoch-b.epoch);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
       if(tick.historical)return;
-      const candidate=scanningRef.current?evaluateMatches(symbol,next):null;
+      const candidate=scanningRef.current&&symbol===selectedSymbolRef.current?evaluateMatches(symbol,next):null;
       if(candidate&&!signalKeys.current.has(candidate.id)&&!openSignalSymbolsRef.current.has(symbol)&&Date.now()-(lastSignalAtRef.current[symbol]??0)>=7000){signalKeys.current.add(candidate.id);lastSignalAtRef.current[symbol]=candidate.createdAt;openSignalSymbolsRef.current.add(symbol);setSignals(old=>[candidate,...old].slice(0,80));setPendingEntrySignal(candidate);}
       setSignals(old=>{let changed=false;const updated=old.map(s=>{if(s.symbol!==symbol||s.status!=="OPEN"||s.id===candidate?.id||tick.epoch*1000<=s.createdAt)return s;changed=true;const observed=(s.observedTicks??0)+1;if(observed<1)return {...s,observedTicks:observed};const won=tick.digit===s.digit;const status:Signal["status"]=won?"WON":"LOST";return {...s,observedTicks:observed,exit:tick.quote,status};});return changed?updated:old;});
     }});
@@ -200,7 +202,7 @@ export default function App() {
       <div className="dmatch-command-main"><div className="dmatch-command-kicker"><span className={scanning?"live-dot":"command-dot"}/>{scanning?"SCANNER RUNNING":"SCANNER READY"}<span className="command-separator"/>13 VOLATILITY MARKETS</div><h2>{scanning?"Analysing live market behaviour":"Find your next Matches setup."}</h2><p>{scanning?"The engine is evaluating incoming ticks against historical last-digit transitions. Qualifying observations appear below.":"Start the scanner to evaluate live tick sequences and surface qualifying Digit Matches patterns."}</p>
         <div className="dmatch-command-foot"><span><b>{signals.length}</b> recorded observations</span><span><b>{signals.filter(s=>s.status==="OPEN").length}</b> awaiting outcome</span><span><b>{settled}</b> settled</span></div><div className="dmatch-live-digit"><span>LIVE LAST DIGIT</span><b>{selectedTicks.at(-1)?.digit??"—"}</b><small>{current===undefined?"Waiting for quote":fmt(current,5)}</small></div>
       </div>
-      <div className="dmatch-command-actions"><button className="dmatch-start-button" onClick={()=>setScanning(value=>!value)}><span className="start-icon">{scanning?<Activity size={19}/>:<Zap size={19}/>}</span>{scanning?"Pause scanner":"Start Matches scan"}<ArrowUpRight size={18}/></button>
+      <div className="dmatch-command-actions"><button className="dmatch-start-button" onClick={()=>{if(scanning){setScanning(false);setScannerCountdown(null);}else if(scannerCountdown!==null){setScannerCountdown(null);}else{setScannerCountdown(5);}}}><span className="start-icon">{scanning?<Activity size={19}/>:<Zap size={19}/>}</span>{scanning?"Pause scanner":scannerCountdown!==null?`Starting in ${scannerCountdown} · Cancel`:"Start Matches scan"}<ArrowUpRight size={18}/></button>
         <label className="dmatch-market-label" htmlFor="scan-market">FOCUS MARKET</label><div className="select-wrap dmatch-market-select"><select id="scan-market" value={selected} onChange={e=>setSelected(e.target.value)}>{markets.map(m=><option key={m.symbol} value={m.symbol}>{m.display_name}</option>)}</select><ChevronDown size={15}/></div>
       </div>
     </section>
