@@ -759,3 +759,74 @@ body{background:var(--bg);letter-spacing:-.01em}
  .dmatch-analysis-prediction>span{width:100%}
  .dmatch-analysis-prediction small{margin-left:0;text-align:left}
 }
+
+
+/* Digit Match Bot execution console */
+.bot-runner{width:100%;max-width:1120px;margin:0 auto}
+.bot-runner-hidden{display:none!important}
+.bot-runner-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:17px}
+.bot-runner-heading h1{font:750 27px/1.1 Manrope;letter-spacing:-.055em;margin:8px 0 5px}
+.bot-runner-heading p{font-size:11px;color:var(--muted);margin:0}
+.bot-connection-state{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:30px;color:var(--muted);font:600 7px 'DM Mono';letter-spacing:.1em}
+.bot-connection-state i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.bot-connection-state.is-connected{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
+.bot-connection-state.is-connected i{background:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 15%,transparent)}
+.bot-runner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bot-runner-card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:17px;background:var(--panel);box-shadow:var(--shadow)}
+.bot-card-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;color:var(--red)}
+.bot-card-title h2{font:700 15px Manrope;letter-spacing:-.035em;color:var(--text);margin:5px 0 0}
+.bot-runner-card label{display:block;margin:11px 0 6px;font:600 8px 'DM Mono';letter-spacing:.08em;color:var(--muted)}
+.bot-runner-card input:not([type=checkbox]){width:100%;min-width:0;height:39px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:var(--input);color:var(--text);outline:none;font-size:10px}
+.bot-runner-card input:focus{border-color:var(--red)}
+.bot-two-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bot-two-fields>div{min-width:0}
+.bot-primary-action,.bot-manual-action{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:43px;margin-top:14px;border:0;border-radius:11px;background:var(--red);color:#062016;font-size:10px;font-weight:750}
+.bot-primary-action:disabled,.bot-manual-action:disabled{opacity:.5;cursor:not-allowed}
+.bot-security-note{display:block;margin-top:10px;color:var(--muted);font-size:8px;line-height:1.6}
+.bot-account-summary{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid color-mix(in srgb,var(--red) 30%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--red) 7%,var(--panel2));color:var(--red)}
+.bot-account-summary>div{display:grid;gap:4px;min-width:0;flex:1}
+.bot-account-summary b{font:650 10px 'DM Mono';color:var(--text)}
+.bot-account-summary small{font-size:8px;color:var(--muted)}
+.bot-account-summary button{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);padding:7px 8px;font-size:8px}
+.bot-balance-row{display:flex;justify-content:space-between;gap:10px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
+.bot-balance-row span,.bot-session-stats span{font:500 7px 'DM Mono';letter-spacing:.1em;color:var(--muted)}
+.bot-balance-row b{font:650 12px 'DM Mono';color:var(--text)}
+.bot-status-line{display:flex;align-items:flex-start;gap:8px;margin-top:13px;color:var(--muted);font-size:9px;line-height:1.55}
+.bot-status-line .live-dot,.bot-status-line .idle-dot{margin-top:3px}
+.bot-error{display:flex;align-items:flex-start;gap:7px;margin-top:11px;padding:10px;border:1px solid #d75a6245;border-radius:9px;background:#d75a620d;color:#e77a82;font-size:9px;line-height:1.5}
+.bot-entry-rule{display:grid;gap:5px;padding:12px;border:1px solid color-mix(in srgb,var(--red) 25%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--red) 6%,var(--panel2))}
+.bot-entry-rule>span{font:600 7px 'DM Mono';letter-spacing:.1em;color:var(--red)}
+.bot-entry-rule>b{font-size:11px;color:var(--text)}
+.bot-entry-rule>small{font-size:8px;line-height:1.5;color:var(--muted)}
+.bot-auto-toggle{display:flex!important;align-items:flex-start;gap:9px;margin:14px 0!important;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);cursor:pointer}
+.bot-auto-toggle input{width:15px;height:15px;accent-color:var(--red);margin:1px 0 0;flex:none}
+.bot-auto-toggle span{display:grid;gap:4px}
+.bot-auto-toggle b{font-size:9px;color:var(--text)}
+.bot-auto-toggle small{font-size:8px;line-height:1.5;color:var(--muted)}
+.bot-risk-note{display:flex;align-items:flex-start;gap:8px;color:var(--muted);font-size:8px;line-height:1.55}
+.bot-risk-note svg{flex:none;color:var(--red)}
+.bot-manual-action{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.bot-session-card{grid-column:1/-1}
+.bot-session-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.bot-session-stats>div{display:grid;gap:6px;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);min-width:0}
+.bot-session-stats b{font:650 12px 'DM Mono';color:var(--text);overflow-wrap:anywhere}
+.bot-session-stats .positive{color:#56d6a2}.bot-session-stats .negative{color:#f07882}
+.bot-halt{display:flex;align-items:center;gap:8px;margin-top:11px;padding:10px;border-radius:9px;background:#d75a620d;color:#e77a82;font-size:8px;line-height:1.5}
+.bot-trade-history{margin-top:12px;border-top:1px solid var(--line)}
+.bot-trade-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.bot-trade-row>div{display:grid;gap:4px;min-width:0}
+.bot-trade-row b{font-size:9px;color:var(--text)}
+.bot-trade-row small{font:8px 'DM Mono';color:var(--muted);overflow-wrap:anywhere}
+.bot-trade-row>span{font:650 8px 'DM Mono';white-space:nowrap;color:var(--muted)}
+.bot-trade-row .positive{color:#56d6a2}.bot-trade-row .negative{color:#f07882}
+.bot-empty-history{display:flex;align-items:center;justify-content:center;gap:8px;min-height:65px;color:var(--muted);font-size:9px}
+.bot-disclaimer{margin:12px 2px 0;color:var(--muted);font-size:8px;line-height:1.65}
+@media(max-width:820px){
+ .bot-runner-heading{align-items:flex-start;gap:8px}
+ .bot-runner-heading h1{font-size:22px}
+ .bot-runner-heading p{font-size:9px}
+ .bot-runner-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .bot-runner-card{padding:14px;border-radius:14px}
+ .bot-session-card{grid-column:auto}
+ .bot-session-stats b{font-size:10px}
+}
