@@ -65,10 +65,7 @@ export function analyseDigits(ticks: Tick[]): DigitAnalysis | null {
     return {targetDigit,longTransition,recentTransition,targetFrequency,recentFrequency,frequencyLift,transitionLift,blendedTransition,strength};
   }).sort((a,b)=>b.strength-a.strength);
   const best=candidates[0];
-  if(!best||best.longTransition.contexts<18||best.recentTransition.contexts<3)return null;
-  const rising=best.recentFrequency>best.targetFrequency*1.12||best.recentTransition.rate>best.longTransition.rate*1.12;
-  const elevated=best.recentFrequency>=.11||best.recentTransition.rate>=.14;
-  if(!rising||!elevated||best.strength<12)return null;
+  if(!best)return null;
   return {
     sampleSize:all.length,recentSampleSize:recent.length,
     targetFrequency:Math.round(best.targetFrequency*1000)/10,
@@ -87,6 +84,9 @@ export function evaluateMatches(symbol: string, ticks: Tick[]): Signal | null {
   const usable=cleanTicks(ticks).slice(-1000);
   const analysis=analyseDigits(usable);
   if(!analysis)return null;
+  const rising=analysis.recentFrequency>analysis.targetFrequency*1.12||analysis.recentTransitionRate>analysis.transitionRate*1.12;
+  const elevated=analysis.recentFrequency>=11||analysis.recentTransitionRate>=14;
+  if(analysis.transitionSamples<18||analysis.recentTransitionSamples<3||!rising||!elevated||analysis.strength<12)return null;
   const latest=usable[usable.length-1];
   return {
     id:`${symbol}-MATCH-${analysis.currentDigit}-${analysis.targetDigit}-${latest.epoch}`,
