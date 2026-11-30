@@ -20,11 +20,12 @@ The app discovers the supported instruments from Deriv's public market feed and 
 
 ## Scanner
 
-- 24-tick directional persistence and movement-efficiency analysis.
-- Six-move signature comparison against prior non-overlapping historical sequences.
-- Live signal reference quotes, five-tick forward outcome settlement, cooldowns, and outcome history.
-- Historical replay is calculated separately from live outcomes.
-- No prefilled quotes, signals, or performance statistics.
+- Uses the last 1,000 valid market ticks as its analysis window and the latest 100 ticks as the short-term window.
+- Compares all ten last-digit frequencies and conditional transitions from the current digit to the next digit (for example, 9 → 1).
+- Tracks baseline frequency, recent frequency, transition rate, short-window transition rate, sample counts and relative frequency lift.
+- A signal is emitted only when the sample and recent-change thresholds qualify; the 5-second entry countdown begins after that signal.
+- Signal outcome observation begins after the entry window, while historical replay is tested separately against the following out-of-sample tick.
+- Model strength is a screening score, not a win probability or guarantee. No prefilled quotes, signals or performance statistics.
 
 ## Account and workspace access
 
@@ -83,9 +84,16 @@ Photography is sourced from Unsplash and used under the Unsplash License.
 
 - The Markets workspace uses Lightweight Charts with historical and live one-minute OHLC candles from Deriv's public market WebSocket. The chart is interactive and supports touch gestures, zooming and scrolling.
 - Scanner start includes a visible 5–4–3–2–1 entry countdown. The live last quote digit is displayed separately from signal outcomes.
-- The mobile workspace uses a fixed four-item bottom navigation bar; Scanner, Markets, Trade history and Strategy AI are separate views to avoid a single long dashboard.
-- Strategy AI accepts an existing Deriv DBot Blockly XML file, applies natural-language instructions through a server-side OpenAI request, validates the resulting XML and downloads a separate modified file. It never overwrites the original.
+- The mobile workspace keeps its navigation fixed in a compact vertical side rail; the bottom navigation dock is removed. Scanner, Markets, Trade history, Strategy AI and the Digit Match Bot are separate views.
+- DBot XML Studio accepts an existing Deriv Blockly XML file, applies natural-language instructions through a server-side OpenAI request, validates the resulting XML and downloads a separate modified file. It never overwrites the original.
+- The Digit Match Bot uses the same qualified scanner signal, requests a fresh Deriv DIGITMATCH proposal for that exact market and digit, then buys a one-tick contract after the countdown when automatic entry is enabled.
+- The execution console defaults to auto-entry off and includes a per-session trade cap, session loss stop, one-open-contract limit and no martingale. Deriv personal access tokens are used only to request a short-lived authenticated WebSocket URL and are not persisted by Dmatch.
 
 ### Strategy AI configuration
 
 Set `OPENAI_API_KEY` in the Vercel Production environment and redeploy to enable XML modification. `OPENAI_STRATEGY_MODEL` is optional and defaults to `gpt-4.1-mini`. The endpoint requires the existing signed DMATCH workspace session and private access grant. AI-generated XML must still be opened and tested in Deriv DBot before use.
+
+
+### Digit Match Bot connection
+
+The execution panel requires a Deriv personal access token with the **trade** scope, your Deriv application ID and the account ID to trade. The app sends the token to the authenticated `/api/deriv-otp` route only to request a short-lived trading WebSocket URL; it does not save the token. Automatic entry is off by default. Test on a demo account first and verify your stake and session limits before enabling it. The Dmatch model cannot prevent losses or guarantee a profitable result.
