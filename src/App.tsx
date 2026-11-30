@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Activity, ArrowUpRight, Bot, Activity, ChevronDown, CircleHelp, Eye, EyeOff, FileCode2, Hash, LayoutDashboard, LockKeyhole, LogOut, Menu, Moon, Search, ShieldCheck, Sun, Upload, Users, X, Zap } from "lucide-react";
+import { Activity, ArrowUpRight, Bot, ChevronDown, CircleHelp, Eye, EyeOff, FileCode2, Hash, LayoutDashboard, LockKeyhole, LogOut, Menu, Moon, Search, ShieldCheck, Sun, Upload, Users, X, Zap } from "lucide-react";
 import { DerivFeed, FALLBACK_MARKETS } from "./lib/deriv";
 import { DerivCandleFeed, type Candle } from "./lib/candles";
 import { evaluateMatches, replayHistorical } from "./lib/scanner";
@@ -115,7 +115,7 @@ export default function App() {
     if(!loggedIn||!accessGranted)return;
     const feed=new DerivFeed({onState:setConnection,onMarkets:setMarkets,onTick:(symbol,tick)=>{
       if(!Number.isFinite(tick.quote)||!Number.isFinite(tick.epoch))return;
-      const allTicks=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch);const history=allTicks.filter(t=>t.historical).slice(-500);const live=allTicks.filter(t=>!t.historical).slice(-600);const next=[...history,...live].sort((a,b)=>a.epoch-b.epoch);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
+      const allTicks=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch);const history=allTicks.filter(t=>t.historical).slice(-1000);const live=allTicks.filter(t=>!t.historical).slice(-1000);const next=[...history,...live].sort((a,b)=>a.epoch-b.epoch);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
       if(tick.historical)return;
       const candidate=scanningRef.current?evaluateMatches(symbol,next):null;
       if(candidate&&!signalKeys.current.has(candidate.id)&&!openSignalSymbolsRef.current.has(symbol)&&Date.now()-(lastSignalAtRef.current[symbol]??0)>=7000){signalKeys.current.add(candidate.id);lastSignalAtRef.current[symbol]=candidate.createdAt;openSignalSymbolsRef.current.add(symbol);setSignals(old=>[candidate,...old].slice(0,80));setCountdown(5);}
@@ -176,6 +176,14 @@ export default function App() {
     <div className="side-label side-label-spaced">PREFERENCES</div>
     <button className="nav-link" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>} {dark?"Light appearance":"Dark appearance"}</button>
     <div className="sidebar-bottom"><button className="nav-link logout" onClick={async()=>{await fetch("/api/logout",{method:"POST",credentials:"same-origin"}).catch(()=>{});setLoggedIn(false);setAccessGranted(false);}}><LogOut size={17}/> Sign out</button></div>
+    <div className="side-label side-label-spaced">TOOLS</div>
+    <button className="nav-link" title="Analysis tool" onClick={()=>setPage("scanner")}><Activity size={17}/> Analysis</button>
+    <button className="nav-link" title="Free Bots XML" onClick={()=>setPage("strategy")}><FileCode2 size={17}/> Free Bots XML</button>
+    <a className="nav-link nav-external" title="Copy trading" href="https://deriv.com/copy-trading" target="_blank" rel="noreferrer"><Users size={17}/> Copy trading</a>
+    <a className="nav-link nav-external" title="TradingView" href="https://www.tradingview.com/chart/" target="_blank" rel="noreferrer"><Activity size={17}/> TradingView</a>
+    <button className="nav-link" title="Risk manager" onClick={()=>setPage("history")}><ShieldCheck size={17}/> Risk manager</button>
+    <a className="nav-link nav-external" title="Deriv DBot" href="https://deriv.com/bot/" target="_blank" rel="noreferrer"><Bot size={17}/> Deriv DBot</a>
+    <div className="sidebar-bottom"><button className="nav-link" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>} {dark?"Light appearance":"Dark appearance"}</button><button className="nav-link logout" onClick={async()=>{await fetch("/api/logout",{method:"POST",credentials:"same-origin"}).catch(()=>{});setLoggedIn(false);setAccessGranted(false);}}><LogOut size={17}/> Sign out</button></div>
   </aside>
   {mobileMenu&&<button className="scrim" onClick={()=>setMobileMenu(false)} aria-label="Close menu"/>}
   <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu-btn" onClick={()=>setMobileMenu(true)}><Menu size={19}/></button><div className="crumb">DMATCH AI <span>/</span> <b>{page==="scanner"?"Matches scanner":page==="markets"?"Markets & chart":page==="history"?"Trade history":"Strategy AI"}</b></div></div><div className="topbar-right"><button className="icon-btn" title="Help" aria-expanded={helpOpen} onClick={()=>setHelpOpen(!helpOpen)}><CircleHelp size={18}/></button><button className="icon-btn" title={dark?"Switch to light mode":"Switch to dark mode"} onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><div className="avatar">DM</div></div></header>
@@ -216,16 +224,5 @@ export default function App() {
     </section>
     }
     <footer className="app-footer"><span>DMATCH AI <i>·</i> MARKET INTELLIGENCE</span><span>{signals.length} recorded observations</span></footer>
-  </div><nav className="dmatch-mobile-nav" aria-label="Main navigation">
-    <button className={page==="scanner"?"active":""} onClick={()=>setPage("scanner")}><LayoutDashboard size={18}/><span>Scanner</span></button>
-    <button className={page==="markets"?"active":""} onClick={()=>setPage("markets")}><Activity size={18}/><span>Markets</span></button>
-    <button className={page==="history"?"active":""} onClick={()=>setPage("history")}><Zap size={18}/><span>History</span></button>
-    <button className={page==="strategy"?"active":""} onClick={()=>setPage("strategy")}><Upload size={18}/><span>AI</span></button>
-    <button onClick={()=>setPage("scanner")}><Activity size={18}/><span>Analysis</span></button>
-    <button onClick={()=>setPage("strategy")}><FileCode2 size={18}/><span>Free XML</span></button>
-    <a href="https://deriv.com/copy-trading" target="_blank" rel="noreferrer"><Users size={18}/><span>Copy</span></a>
-    <a href="https://www.tradingview.com/chart/" target="_blank" rel="noreferrer"><Activity size={18}/><span>Charts</span></a>
-    <button onClick={()=>setPage("history")}><ShieldCheck size={18}/><span>Risk</span></button>
-    <a href="https://deriv.com/bot/" target="_blank" rel="noreferrer"><Bot size={18}/><span>DBot</span></a>
-  </nav></main></div>;
+  </div></main></div>;
 }
