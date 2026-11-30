@@ -27,6 +27,13 @@ export class DerivFeed {
   private stopped = false;
   private retry = 0;
   private discovered = false;
+  private pipSizes = new Map<string, number>();
+  private digitFor(symbol: string, quote: number): number | undefined {
+    const pip = this.pipSizes.get(symbol);
+    if (pip && pip > 0) { const places = Math.max(0, Math.min(10, Math.round(-Math.log10(pip)))); return Math.round(Math.abs(quote) * (10 ** places)) % 10; }
+    const part = String(Math.abs(quote)).split(".")[1] ?? "";
+    return part ? Number(part.slice(-1)) : undefined;
+  }
   constructor(listeners: Listener) { this.listeners = listeners; }
   connect() {
     this.stopped = false;
@@ -51,7 +58,9 @@ export class DerivFeed {
       const discovered = new Map((data.active_symbols as Record<string, unknown>[]).map((x) => [String(x.symbol), x]));
       const found = FALLBACK_MARKETS.flatMap((fallback) => {
         const item = discovered.get(fallback.symbol);
-        return item ? [{ symbol: fallback.symbol, display_name: String(item.display_name ?? fallback.display_name), market: String(item.market ?? fallback.market), submarket: String(item.submarket ?? fallback.submarket) }] : [];
+        const pipSize = Number(item?.pip ?? item?.pip_size ?? 0);
+        if (pipSize > 0) this.pipSizes.set(fallback.symbol, pipSize);
+        return item ? [{ symbol: fallback.symbol, display_name: String(item.display_name ?? fallback.display_name), market: String(item.market ?? fallback.market), submarket: String(item.submarket ?? fallback.submarket), pipSize: pipSize > 0 ? pipSize : undefined }] : [];
       });
       if (found.length) { this.discovered = true; this.listeners.onMarkets(found); }
     }
@@ -60,11 +69,12 @@ export class DerivFeed {
       const times = Array.isArray(history.times) ? history.times : [];
       const prices = Array.isArray(history.prices) ? history.prices : [];
       const symbol = String(data.echo_req && typeof data.echo_req === "object" ? (data.echo_req as Record<string, unknown>).ticks_history ?? "" : "");
-      times.forEach((epoch, i) => { const quote = Number(prices[i]); if (symbol && Number.isFinite(quote)) this.listeners.onTick(symbol, { epoch: Number(epoch), quote, historical: true }); });
+      times.forEach((epoch, i) => { const quote = Number(prices[i]); if (symbol && Number.isFinite(quote)) this.listeners.onTick(symbol, { epoch: Number(epoch), quote, digit: this.digitFor(symbol, quote), historical: true }); });
     }
     if (msg === "tick" && data.tick && typeof data.tick === "object") {
       const tick = data.tick as Record<string, unknown>;
-      this.listeners.onTick(String(tick.symbol ?? ""), { epoch: Number(tick.epoch), quote: Number(tick.quote) });
+      const symbol = String(tick.symbol ?? ""); const quote = Number(tick.quote);
+      this.listeners.onTick(symbol, { epoch: Number(tick.epoch), quote, digit: this.digitFor(symbol, quote) });
     }
   }
   subscribe(symbol: string) { if (this.subscriptions.has(symbol)) return; this.subscriptions.add(symbol); this.send({ ticks_history: symbol, count: 100, end: "latest", style: "ticks" }); this.send({ ticks: symbol, subscribe: 1 }); }
