@@ -51,18 +51,29 @@ function WelcomeFlow({ onComplete }: { onComplete: () => void }) {
   const [index, setIndex] = useState(0);
   const touchStart = useRef<number | null>(null);
   const slides = [
-    { title: "See the market", accent: "more clearly.", body: "Live insight for Deriv synthetic markets.", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=2000&q=88", alt: "Professional market trading screens with live price charts" },
-    { title: "13 markets.", accent: "One view.", body: "Follow the Volatility indices in one live watchlist.", image: "https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=2000&q=88", alt: "Financial market data displayed across trading monitors" },
-    { title: "Read the moves.", accent: "Study patterns.", body: "Explore tick behaviour and recurring sequences.", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=2000&q=88", alt: "Analytics dashboard and market performance data on a workstation" },
-    { title: "Signals with", accent: "a clear history.", body: "Review each setup and its measured outcome.", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=2000&q=88", alt: "Professional market trading screens with live price charts" },
-    { title: "Your market.", accent: "Your view.", body: "Create an account and enter your private workspace.", image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=88", alt: "Modern financial district architecture at dusk" },
+    { title:"See the market",accent:"more clearly.",body:"Live insight for Deriv synthetic markets.",visual:"MARKET OVERVIEW",asset:"Volatility 100",quote:"LIVE PRICE ACTION",target:1 },
+    { title:"13 markets.",accent:"One view.",body:"Follow the Volatility indices in one live watchlist.",visual:"MARKET UNIVERSE",asset:"13 instruments",quote:"LIVE WATCHLIST",target:3 },
+    { title:"Read the moves.",accent:"Study patterns.",body:"Compare digit frequency and transitions across rolling tick windows.",visual:"DIGIT BEHAVIOUR",asset:"1,000 + 100 ticks",quote:"TRANSITION ANALYSIS",target:7 },
+    { title:"Signals with",accent:"a clear history.",body:"Review each qualified setup and its measured outcome.",visual:"MATCH SIGNAL",asset:"9  →  1",quote:"ENTRY WINDOW",target:1 },
+    { title:"Your market.",accent:"Your view.",body:"Create an account and enter your private workspace.",visual:"DMATCH BOT",asset:"DIGIT MATCHES",quote:"CONTROLLED EXECUTION",target:9 },
   ];
   const slide = slides[index];
   const next = () => index === slides.length - 1 ? onComplete() : setIndex((value) => Math.min(slides.length - 1, value + 1));
   const previous = () => setIndex((value) => Math.max(0, value - 1));
   return <main className="welcome-fullscreen" onTouchStart={(event) => { touchStart.current = event.changedTouches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const delta = (event.changedTouches[0]?.clientX ?? touchStart.current) - touchStart.current; if (Math.abs(delta) > 55) delta < 0 ? next() : previous(); touchStart.current = null; }}>
-    <img className="welcome-background" src={slide.image} alt={slide.alt} key={slide.image} fetchPriority={index===0?"high":"auto"}/>
-    <div className="welcome-overlay"/>
+    <div className={`welcome-artwork welcome-artwork-${index}`} aria-hidden="true">
+      <div className="welcome-art-panel">
+        <div className="welcome-art-top"><span><i/> DMATCH AI</span><small>MARKET INTELLIGENCE</small></div>
+        <div className="welcome-art-hero"><div><small>{slide.visual}</small><strong>{slide.asset}</strong><span>{slide.quote}</span></div><b className="welcome-art-live"><i/> LIVE</b></div>
+        <div className="welcome-art-chart">
+          <div className="welcome-art-chart-head"><span>MARKET MOMENTUM</span><small>LIVE TICK SERIES</small></div>
+          <svg viewBox="0 0 440 116" preserveAspectRatio="none"><defs><linearGradient id="welcomeChartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#56d6a2" stopOpacity=".28"/><stop offset="100%" stopColor="#56d6a2" stopOpacity="0"/></linearGradient></defs><path d="M0 84 C20 80 22 45 48 55 S79 91 101 67 S132 18 155 42 S187 90 210 61 S244 35 265 51 S295 96 321 56 S354 21 374 39 S411 74 440 17 L440 116 L0 116Z" fill="url(#welcomeChartFill)"/><path d="M0 84 C20 80 22 45 48 55 S79 91 101 67 S132 18 155 42 S187 90 210 61 S244 35 265 51 S295 96 321 56 S354 21 374 39 S411 74 440 17" fill="none" stroke="#56d6a2" strokeWidth="2.5" strokeLinecap="round"/></svg>
+        </div>
+        <div className="welcome-art-digit-row">{Array.from({length:10},(_,digit)=><span key={digit} className={digit===slide.target?"selected":""}>{digit}</span>)}</div>
+        <div className="welcome-art-footer"><div><small>BASELINE WINDOW</small><b>1,000 TICKS</b></div><div><small>RECENT WINDOW</small><b>100 TICKS</b></div><div className="welcome-art-signal"><small>MODEL OUTPUT</small><b>{slide.target} MATCH</b></div></div>
+      </div>
+      <div className="welcome-art-glow"/>
+    </div>
     <header className="welcome-minimal-header"><div className="welcome-brand"><img src="/brand-mark.svg" alt=""/><span><b>DMATCH<span> AI</span></b></span></div><button className="welcome-skip" onClick={onComplete}>Skip</button></header>
     <section className="welcome-minimal-copy" key={index}>
       <div className="welcome-minimal-count">0{index+1} <span>/ 05</span></div>
