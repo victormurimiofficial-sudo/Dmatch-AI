@@ -4,7 +4,7 @@ A premium, installable Deriv synthetic-market intelligence workspace.
 
 ## Experience
 
-- Five-slide first-run introduction with a progress bar, swipe navigation, and real photography from Unsplash.
+- Five-slide first-run introduction with original market-analysis artwork, a progress bar and swipe navigation.
 - Custom DMATCH signal monogram, favicon, PWA artwork, and native iOS home-screen icon.
 - Account creation and sign-in, followed by a separate server-verified private access-key step.
 - Responsive desktop/mobile workspace with light and dark appearance.
@@ -68,17 +68,6 @@ npm run build
 npm test
 npm run preview
 ```
-
-## Photography credits
-
-Photography is sourced from Unsplash and used under the Unsplash License.
-
-- [Glen Anthony](https://unsplash.com/@mrmcbuckets) — [smiling woman holding a smartphone](https://unsplash.com/photos/smiling-woman-while-holding-smartphone-qGebG5t7cOw)
-- [Jakub Żerdzicki](https://unsplash.com/@jakubzerdzicki) — [smartphone mockup](https://unsplash.com/photos/hand-holding-a-smartphone-with-a-blank-white-screen-dAgL8RzcZgE)
-- [Lorin Both](https://unsplash.com/@lorinboth) — [hand holding a smartphone](https://unsplash.com/photos/a-hand-holds-up-a-smartphone-_Q5HFTpOvDI)
-- [David Cano Soriano](https://unsplash.com/@deivii) — [woman smiling with a phone](https://unsplash.com/photos/a-woman-is-smiling-and-holding-a-cell-phone-tI2hRonW0Q8)
-- [Brian Kungu](https://unsplash.com/@oldceltic) — [woman holding a phone outdoors](https://unsplash.com/photos/a-smiling-woman-holds-a-smartphone-while-standing-outdoors-4EagO5AW0Is)
-
 
 ## Live OHLC chart and Strategy AI
 
