@@ -4,6 +4,7 @@ import { DerivFeed, FALLBACK_MARKETS } from "./lib/deriv";
 import { DerivCandleFeed, type Candle } from "./lib/candles";
 import { analyseDigits, evaluateMatches, replayHistorical } from "./lib/scanner";
 import StrategyAI from "./StrategyAI";
+import BotRunner from "./BotRunner";
 import LiveCandleChart from "./components/LiveCandleChart";
 import type { ConnectionState, Market, Signal, Tick } from "./types";
 
@@ -92,15 +93,16 @@ export default function App() {
   const [signalFilter,setSignalFilter]=useState("ALL");
   const [mobileMenu,setMobileMenu]=useState(false);
   const [helpOpen,setHelpOpen]=useState(false);
-  const [page,setPage]=useState<"scanner"|"markets"|"history"|"strategy">("scanner");
-  const [countdown,setCountdown]=useState<number|null>(null);
+  const [page,setPage]=useState<"scanner"|"markets"|"history"|"strategy"|"bot">("scanner");
+  const [countdown,setCountdown]=useState<number|null>(null); const [pendingEntrySignal,setPendingEntrySignal]=useState<Signal|null>(null);
   const feedRef=useRef<DerivFeed|null>(null); const candleFeedRef=useRef<DerivCandleFeed|null>(null); const tickRef=useRef<Record<string,Tick[]>>({});
   const watchSymbols=useMemo(()=>[selected,...markets.map(m=>m.symbol).filter(s=>s!==selected)].slice(0,13),[markets,selected]);
   const signalKeys=useRef(new Set(signals.map(s=>s.id))); const scanningRef=useRef(scanning); const lastSignalAtRef=useRef<Record<string,number>>({}); const openSignalSymbolsRef=useRef(new Set<string>());
   useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#0b0d10":"#f4f5f7");localStorage.setItem("dmatch-theme",dark?"dark":"light");},[dark]);
   useEffect(()=>{let alive=true;fetch("/api/session",{credentials:"same-origin"}).then(async r=>({ok:r.ok,data:await r.json()})).then(({ok,data})=>{if(alive&&ok&&data.authenticated){setLoggedIn(true);setAccessGranted(Boolean(data.accessGranted));}}).catch(()=>{}).finally(()=>{if(alive)setAuthChecking(false);});return()=>{alive=false;};},[]);
   useEffect(()=>{scanningRef.current=scanning;},[scanning]);
-  useEffect(()=>{if(countdown===null)return;const timer=window.setTimeout(()=>{if(countdown<=1)setCountdown(null);else setCountdown(value=>value===null?null:value-1);},1000);return()=>window.clearTimeout(timer);},[countdown]);
+  useEffect(()=>{if(countdown===null||countdown===0)return;const timer=window.setTimeout(()=>{setCountdown(value=>value===null?null:Math.max(0,value-1));},1000);return()=>window.clearTimeout(timer);},[countdown]);
+  useEffect(()=>{if(countdown!==0)return;const timer=window.setTimeout(()=>setCountdown(null),900);return()=>window.clearTimeout(timer);},[countdown]);
   useEffect(()=>{
     if(!loggedIn||!accessGranted)return;
     const resumeFeed=()=>{if(document.visibilityState==="visible")feedRef.current?.resume();};
@@ -118,7 +120,7 @@ export default function App() {
       const allTicks=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch);const history=allTicks.filter(t=>t.historical).slice(-1000);const live=allTicks.filter(t=>!t.historical).slice(-1000);const next=[...history,...live].sort((a,b)=>a.epoch-b.epoch);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
       if(tick.historical)return;
       const candidate=scanningRef.current?evaluateMatches(symbol,next):null;
-      if(candidate&&!signalKeys.current.has(candidate.id)&&!openSignalSymbolsRef.current.has(symbol)&&Date.now()-(lastSignalAtRef.current[symbol]??0)>=7000){signalKeys.current.add(candidate.id);lastSignalAtRef.current[symbol]=candidate.createdAt;openSignalSymbolsRef.current.add(symbol);setSignals(old=>[candidate,...old].slice(0,80));setCountdown(5);}
+      if(candidate&&!signalKeys.current.has(candidate.id)&&!openSignalSymbolsRef.current.has(symbol)&&Date.now()-(lastSignalAtRef.current[symbol]??0)>=7000){signalKeys.current.add(candidate.id);lastSignalAtRef.current[symbol]=candidate.createdAt;openSignalSymbolsRef.current.add(symbol);setSignals(old=>[candidate,...old].slice(0,80));setPendingEntrySignal(candidate);setCountdown(5);}
       setSignals(old=>{let changed=false;const updated=old.map(s=>{if(s.symbol!==symbol||s.status!=="OPEN"||s.id===candidate?.id)return s;changed=true;const observed=(s.observedTicks??0)+1;if(observed<1)return {...s,observedTicks:observed};const won=tick.digit===s.digit;const status:Signal["status"]=won?"WON":"LOST";return {...s,observedTicks:observed,exit:tick.quote,status};});return changed?updated:old;});
     }});
     feedRef.current=feed;feed.connect();return()=>{feed.disconnect();feedRef.current=null;};
@@ -166,6 +168,7 @@ export default function App() {
     <button className={`nav-link ${page==="markets"?"active":""}`} onClick={()=>setPage("markets")}><Activity size={17}/> Markets & chart</button>
     <button className={`nav-link ${page==="history"?"active":""}`} onClick={()=>setPage("history")}><Zap size={17}/> Trade history</button>
     <button className={`nav-link ${page==="strategy"?"active":""}`} onClick={()=>setPage("strategy")}><Upload size={17}/> Strategy AI</button>
+    <button className={`nav-link ${page==="bot"?"active":""}`} title="Digit Match Bot" onClick={()=>setPage("bot")}><Bot size={17}/> Digit Match Bot</button>
     <div className="side-label side-label-spaced">TRADING TOOLS</div>
     <button className="nav-link" onClick={()=>setPage("scanner")}><Activity size={17}/> Analysis tool</button>
     <button className="nav-link" onClick={()=>setPage("strategy")}><FileCode2 size={17}/> Free Bots XML</button>
@@ -186,10 +189,11 @@ export default function App() {
     <div className="sidebar-bottom"><button className="nav-link" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>} {dark?"Light appearance":"Dark appearance"}</button><button className="nav-link logout" onClick={async()=>{await fetch("/api/logout",{method:"POST",credentials:"same-origin"}).catch(()=>{});setLoggedIn(false);setAccessGranted(false);}}><LogOut size={17}/> Sign out</button></div>
   </aside>
   {mobileMenu&&<button className="scrim" onClick={()=>setMobileMenu(false)} aria-label="Close menu"/>}
-  <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu-btn" onClick={()=>setMobileMenu(true)}><Menu size={19}/></button><div className="crumb">DMATCH AI <span>/</span> <b>{page==="scanner"?"Matches scanner":page==="markets"?"Markets & chart":page==="history"?"Trade history":"Strategy AI"}</b></div></div><div className="topbar-right"><button className="icon-btn" title="Help" aria-expanded={helpOpen} onClick={()=>setHelpOpen(!helpOpen)}><CircleHelp size={18}/></button><button className="icon-btn" title={dark?"Switch to light mode":"Switch to dark mode"} onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><div className="avatar">DM</div></div></header>
+  <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu-btn" onClick={()=>setMobileMenu(true)}><Menu size={19}/></button><div className="crumb">DMATCH AI <span>/</span> <b>{page==="scanner"?"Matches scanner":page==="markets"?"Markets & chart":page==="history"?"Trade history":page==="bot"?"Digit Match Bot":"Strategy AI"}</b></div></div><div className="topbar-right"><button className="icon-btn" title="Help" aria-expanded={helpOpen} onClick={()=>setHelpOpen(!helpOpen)}><CircleHelp size={18}/></button><button className="icon-btn" title={dark?"Switch to light mode":"Switch to dark mode"} onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><div className="avatar">DM</div></div></header>
   {helpOpen&&<aside className="help-panel"><div className="help-panel-head"><b>DMATCH scanner guide</b><button className="icon-btn" onClick={()=>setHelpOpen(false)} aria-label="Close help"><X size={15}/></button></div><p><b>Start Matches scan</b> analyses live Deriv synthetic-index ticks and records a candidate only when the historical transition sample meets the engine threshold.</p><p><b>Confidence</b> is a smoothed historical frequency from the observed sample, not a promise or guaranteed probability.</p><p><b>Outcome</b> is recorded against the next live tick for the one-tick Digit Matches contract.</p></aside>}
   <div className={`content dmatch-content page-${page}`}>
     {page==="strategy"&&<StrategyAI/>}
+    <BotRunner signal={pendingEntrySignal} countdown={countdown} visible={page==="bot"}/>
     {page==="scanner"&&<>
     <section className="dmatch-heading"><div><div className="eyebrow">DERIV SYNTHETIC INTELLIGENCE</div><h1>Matches scanner</h1><p>Find and measure last-digit patterns across the Volatility markets.</p></div><div className="dmatch-feed-state"><span className={connection==="connected"?"live-dot":"idle-dot"}/>{connection==="connected"?"Market data live":connection==="connecting"?"Connecting to market data":connection==="error"?"Market feed error":"Reconnecting"}</div></section>
     <section className={`dmatch-scan-command panel ${scanning?"is-scanning":""}`}>
