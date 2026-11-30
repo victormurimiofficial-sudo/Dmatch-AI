@@ -64,9 +64,11 @@ export class DerivFeed {
     if (msg === "active_symbols" && Array.isArray(data.active_symbols)) {
       // The current API names these fields underlying_symbol and
       // underlying_symbol_name; accept the legacy names too.
-      const discovered = new Map((data.active_symbols as Record<string, unknown>[])
-        .map((x) => [String(x.underlying_symbol ?? x.symbol ?? ""), x])
-        .filter(([symbol]) => Boolean(symbol)));
+      const discovered = new Map<string, Record<string, unknown>>();
+      for (const item of data.active_symbols as Record<string, unknown>[]) {
+        const symbol = String(item.underlying_symbol ?? item.symbol ?? "");
+        if (symbol) discovered.set(symbol, item);
+      }
       const found = FALLBACK_MARKETS.flatMap((fallback) => {
         const item = discovered.get(fallback.symbol);
         // active_symbols.pip_size is a price increment, while tick.pip_size
