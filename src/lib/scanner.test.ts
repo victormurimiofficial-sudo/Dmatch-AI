@@ -56,6 +56,11 @@ describe("rolling digit analysis",()=>{
     expect(replay.trades).toBe(0);
     expect(replay.winRate).toBeNull();
   });
+  it("keeps distinct Deriv ticks that share the same one-second epoch",()=>{
+    const ticks=digitTicks(risingTransitionPattern());
+    ticks[1].epoch=ticks[0].epoch;
+    expect(analyseDigits(ticks)?.sampleSize).toBe(1000);
+  });
   it("ignores ticks without a valid last digit",()=>{
     const ticks=digitTicks([...risingTransitionPattern(),9]);
     ticks[50].digit=undefined;
