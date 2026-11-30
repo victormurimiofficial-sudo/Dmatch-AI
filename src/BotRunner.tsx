@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Activity, AlertTriangle, Bot, CheckCircle2, CircleStop, LockKeyhole, Play, ShieldCheck, Wifi, XCircle } from "lucide-react";
 import type { Signal } from "./types";
 
-type Props={signal:Signal|null;countdown:number|null;visible:boolean};
+type Props={signal:Signal|null;visible:boolean};
 type Pending={resolve:(value:any)=>void;reject:(error:Error)=>void;timer:number};
 type TradeRow={id:string;symbol:string;digit:number;stake:number;status:string;profit?:number};
 
-export default function BotRunner({signal,countdown,visible}:Props){
+export default function BotRunner({signal,visible}:Props){
   const [token,setToken]=useState("");
   const [appId,setAppId]=useState("129344");
   const [accountId,setAccountId]=useState("");
@@ -102,7 +102,7 @@ export default function BotRunner({signal,countdown,visible}:Props){
 
   const executeSignal=async(target:Signal)=>{
     if(inFlight.current||!socket.current||socket.current.readyState!==WebSocket.OPEN)return;
-    if(target.status!=="OPEN"||Date.now()-target.createdAt>15000){setError("This signal has expired. Wait for a fresh Dmatch signal before entering.");return;}
+    if(target.status!=="OPEN"||Date.now()-target.createdAt>120000){setError("This signal is older than two minutes. Wait for a fresh Dmatch signal before entering.");return;}
     if(activeTrade){setError("Wait for the open contract to settle before another entry.");return;}
     if(tradeCount>=limitsRef.current.maxTrades){setAutoEntry(false);setError("Session trade limit reached. Review your results before restarting.");return;}
     if(sessionPnl<=-limitsRef.current.stopLoss){setAutoEntry(false);setError("Session stop-loss limit reached. Auto-entry has been stopped.");return;}
@@ -127,10 +127,10 @@ export default function BotRunner({signal,countdown,visible}:Props){
   };
 
   useEffect(()=>{
-    if(countdown!==0||!signal||!autoRef.current||!connected||processed.current.has(signal.id))return;
+    if(!signal||!autoRef.current||!connected||processed.current.has(signal.id))return;
     processed.current.add(signal.id);
     void executeSignal(signal);
-  },[countdown,signal?.id,connected,autoEntry]);
+  },[signal?.id,connected,autoEntry]);
 
   const stopReached=sessionPnl<=-Math.max(.01,Number(stopLoss)||.01);
   const tradeLimitReached=tradeCount>=Math.max(1,Number(maxTrades)||1);
@@ -148,7 +148,7 @@ export default function BotRunner({signal,countdown,visible}:Props){
         <div className="bot-entry-rule"><span>ENTRY SOURCE</span><b>Dmatch AI qualifying signal</b><small>Uses the exact market and predicted match digit from the shared 1,000 / 100 tick model.</small></div>
         <div className="bot-two-fields"><div><label>Stake per entry ({currency})</label><input type="number" min="0.35" step="0.01" value={stake} onChange={e=>setStake(e.target.value)}/></div><div><label>Maximum trades / session</label><input type="number" min="1" max="100" step="1" value={maxTrades} onChange={e=>setMaxTrades(e.target.value)}/></div></div>
         <label>Stop trading after session loss ({currency})</label><input type="number" min="0.01" step="0.01" value={stopLoss} onChange={e=>setStopLoss(e.target.value)}/>
-        <label className="bot-auto-toggle"><input type="checkbox" checked={autoEntry} onChange={e=>setAutoEntry(e.target.checked)} disabled={!connected||stopReached||tradeLimitReached}/><span><b>Enable automatic entry</b><small>Buy only after a qualifying signal and its 5-second entry countdown.</small></span></label>
+        <label className="bot-auto-toggle"><input type="checkbox" checked={autoEntry} onChange={e=>setAutoEntry(e.target.checked)} disabled={!connected||stopReached||tradeLimitReached}/><span><b>Enable automatic entry</b><small>Enter immediately on a new qualifying signal. Manual signals remain available for up to two minutes.</small></span></label>
         <div className="bot-risk-note"><ShieldCheck size={15}/><span>No martingale. One open contract at a time. Auto-entry stops at your session trade or loss limit. Losses remain possible.</span></div>
         {signal&&<button className="bot-manual-action" disabled={!connected||!!activeTrade||inFlight.current||signal.status!=="OPEN"} onClick={()=>void executeSignal(signal)}><Play size={15}/> Execute latest signal · {signal.symbol} · MATCH {signal.digit}</button>}
       </article>
