@@ -60,11 +60,11 @@ function WelcomeFlow({ onComplete }: { onComplete: () => void }) {
   const [index, setIndex] = useState(0);
   const touchStart = useRef<number | null>(null);
   const slides = [
-    { title: "See the market", accent: "more clearly.", body: "Live insight for Deriv synthetic markets.", image: "https://images.unsplash.com/photo-1545921406-e8a234c30d85?auto=format&fit=crop&w=2000&q=88", alt: "A person using a phone in natural light" },
-    { title: "13 markets.", accent: "One view.", body: "Follow the Volatility indices in one live watchlist.", image: "https://images.unsplash.com/photo-1759296682393-a5c3695080fa?auto=format&fit=crop&w=2000&q=88", alt: "A smartphone held in a modern workspace" },
-    { title: "Read the moves.", accent: "Study patterns.", body: "Explore tick behaviour and recurring sequences.", image: "https://images.unsplash.com/photo-1748801584058-29faa47242ee?auto=format&fit=crop&w=2000&q=88", alt: "A phone held up in a bright modern setting" },
-    { title: "Signals with", accent: "a clear history.", body: "Review each setup and its measured outcome.", image: "https://images.unsplash.com/photo-1701884691134-5eb2211ba6fe?auto=format&fit=crop&w=2000&q=88", alt: "A woman holding a smartphone" },
-    { title: "Your market.", accent: "Your view.", body: "Create an account and enter your private workspace.", image: "https://images.unsplash.com/photo-1768244016593-8ca75b15bc92?auto=format&fit=crop&w=2000&q=88", alt: "A person holding a phone outdoors" },
+    { title: "See the market", accent: "more clearly.", body: "Live insight for Deriv synthetic markets.", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=2000&q=88", alt: "Professional market trading screens with live price charts" },
+    { title: "13 markets.", accent: "One view.", body: "Follow the Volatility indices in one live watchlist.", image: "https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=2000&q=88", alt: "Financial market data displayed across trading monitors" },
+    { title: "Read the moves.", accent: "Study patterns.", body: "Explore tick behaviour and recurring sequences.", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=2000&q=88", alt: "Analytics dashboard and market performance data on a workstation" },
+    { title: "Signals with", accent: "a clear history.", body: "Review each setup and its measured outcome.", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=2000&q=88", alt: "Professional trading chart visualisation" },
+    { title: "Your market.", accent: "Your view.", body: "Create an account and enter your private workspace.", image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=88", alt: "Modern financial district architecture at dusk" },
   ];
   const slide = slides[index];
   const next = () => index === slides.length - 1 ? onComplete() : setIndex((value) => Math.min(slides.length - 1, value + 1));
