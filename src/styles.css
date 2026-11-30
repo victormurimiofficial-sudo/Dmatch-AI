@@ -903,3 +903,5 @@ body{background:var(--bg);letter-spacing:-.01em}
  .welcome-minimal-copy h1{font-size:34px!important}
  .welcome-minimal-actions{margin-top:12px!important}
 }
+
+@media(min-width:681px){.welcome-minimal-copy{max-width:min(520px,42vw)!important}}
