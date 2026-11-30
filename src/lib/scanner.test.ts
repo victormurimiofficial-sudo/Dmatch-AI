@@ -27,6 +27,7 @@ describe("rolling digit analysis",()=>{
     const analysis=analyseDigits(digitTicks(risingTransitionPattern()));
     expect(analysis).not.toBeNull();
     expect(analysis?.sampleSize).toBe(1000);
+    expect(analysis?.digitStats).toHaveLength(10);
     expect(analysis?.recentSampleSize).toBe(100);
     expect(analysis?.currentDigit).toBe(9);
     expect(analysis?.targetDigit).toBe(1);
