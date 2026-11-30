@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Activity, ArrowDownRight, ArrowLeft, ArrowUpRight, ChevronDown, CircleHelp, Command, Eye, EyeOff, Gauge, LayoutDashboard, LockKeyhole, LogOut, Menu, Moon, Radio, Search, ShieldCheck, Sun, TrendingDown, TrendingUp, X, Zap } from "lucide-react";
+import { Activity, ArrowDownRight, ArrowUpRight, ChevronDown, CircleHelp, Command, Eye, EyeOff, Gauge, LayoutDashboard, LockKeyhole, LogOut, Menu, Moon, Radio, Search, Sun, TrendingDown, TrendingUp, X, Zap } from "lucide-react";
 import { DerivFeed, FALLBACK_MARKETS } from "./lib/deriv";
 import { evaluatePattern, replayHistorical } from "./lib/scanner";
 import type { ConnectionState, Market, Signal, Tick } from "./types";
