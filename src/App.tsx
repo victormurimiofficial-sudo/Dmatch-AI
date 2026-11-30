@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Activity, ArrowUpRight, Bot, ChevronDown, CircleHelp, Eye, EyeOff, FileCode2, Hash, LayoutDashboard, LockKeyhole, LogOut, Menu, Moon, Search, ShieldCheck, Sun, Upload, Users, X, Zap } from "lucide-react";
+import { Activity, ArrowUpRight, Bot, ChevronDown, CircleHelp, Eye, EyeOff, Hash, LayoutDashboard, LockKeyhole, LogOut, Menu, Moon, Search, Sun, Upload, Users, X, Zap } from "lucide-react";
 import { DerivFeed, FALLBACK_MARKETS } from "./lib/deriv";
 import { DerivCandleFeed, type Candle } from "./lib/candles";
 import { analyseDigits, evaluateMatches, replayHistorical } from "./lib/scanner";
