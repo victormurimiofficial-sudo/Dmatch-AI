@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Activity, ArrowUpRight, ChevronDown, CircleHelp, Command, Eye, EyeOff, Gauge, Hash, LayoutDashboard, LockKeyhole, LogOut, Menu, Moon, Radio, Search, Sun, TrendingDown, TrendingUp, Upload, X, Zap } from "lucide-react";
+import { Activity, ArrowUpRight, ChevronDown, CircleHelp, Eye, EyeOff, Hash, LayoutDashboard, LockKeyhole, LogOut, Menu, Moon, Search, Sun, Upload, X, Zap } from "lucide-react";
 import { DerivFeed, FALLBACK_MARKETS } from "./lib/deriv";
 import { evaluateMatches, replayHistorical } from "./lib/scanner";
 import type { ConnectionState, Market, Signal, Tick } from "./types";
@@ -162,13 +162,12 @@ export default function App() {
   };
   const selectedMarket=markets.find(m=>m.symbol===selected)??markets[0];const selectedTicks=ticks[selected]??[];
   const replay=useMemo(()=>replayHistorical(selected,selectedTicks.filter(t=>t.historical)),[selected,selectedTicks]);
-  const bestMatches=useMemo(()=>markets.map(m=>({market:m,signal:evaluateMatches(m.symbol,ticks[m.symbol]??[])})).filter(item=>item.signal!==null).sort((a,b)=>(b.signal?.confidence??0)-(a.signal?.confidence??0)||(b.signal?.patternMatches??0)-(a.signal?.patternMatches??0))[0]??null,[markets,ticks]);
-  const current=selectedTicks.at(-1)?.quote;const previous=selectedTicks.at(-2)?.quote;
+  const current=selectedTicks.at(-1)?.quote;
   const changeUp=current!==undefined&&previous!==undefined?current>=previous:true;
   const filteredMarkets=useMemo(()=>markets.filter(m=>(m.display_name+m.symbol).toLowerCase().includes(query.toLowerCase())),[markets,query]);
   const visibleSignals=useMemo(()=>signals.filter(s=>signalFilter==="ALL"||s.status===signalFilter),[signals,signalFilter]);
   const wins=signals.filter(s=>s.status==="WON").length;const losses=signals.filter(s=>s.status==="LOST").length;const settled=wins+losses;
-  const winRate=settled?Math.round(wins/settled*100):null;const totalTicks=Object.values(ticks).reduce((n,a)=>n+a.length,0);
+  const winRate=settled?Math.round(wins/settled*100):null;
   if(!introComplete)return <WelcomeFlow onComplete={()=>{localStorage.setItem("dmatch-intro-v2","complete");setIntroComplete(true);}}/>;
   if(authChecking)return <main className="auth-loading"><img className="brand-image" src="/brand-mark.svg" alt="DMATCH AI logo"/><span>Checking secure session…</span></main>;
   if(!loggedIn)return <Login onLocalAuth={async(username)=>{try{const response=await fetch("/api/device-session",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({username})});const data=await response.json().catch(()=>({}));if(!response.ok)return data.error??`Account session unavailable (HTTP ${response.status}). Check the server session configuration.`;setLoggedIn(true);return null;}catch{return "The account session endpoint could not be reached. Please check the deployment and try again.";}}} onReplayIntro={()=>{localStorage.removeItem("dmatch-intro-v2");setIntroComplete(false);}}/>;
