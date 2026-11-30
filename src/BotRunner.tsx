@@ -128,7 +128,7 @@ export default function BotRunner({signal,countdown,visible}:Props){
     if(countdown!==0||!signal||!autoRef.current||!connected||processed.current.has(signal.id))return;
     processed.current.add(signal.id);
     void executeSignal(signal);
-  },[countdown,signal?.id,connected]);
+  },[countdown,signal?.id,connected,autoEntry]);
 
   const stopReached=sessionPnl<=-Math.max(.01,Number(stopLoss)||.01);
   const tradeLimitReached=tradeCount>=Math.max(1,Number(maxTrades)||1);
@@ -148,7 +148,7 @@ export default function BotRunner({signal,countdown,visible}:Props){
         <label>Stop trading after session loss ({currency})</label><input type="number" min="0.01" step="0.01" value={stopLoss} onChange={e=>setStopLoss(e.target.value)}/>
         <label className="bot-auto-toggle"><input type="checkbox" checked={autoEntry} onChange={e=>setAutoEntry(e.target.checked)} disabled={!connected||stopReached||tradeLimitReached}/><span><b>Enable automatic entry</b><small>Buy only after a qualifying signal and its 5-second entry countdown.</small></span></label>
         <div className="bot-risk-note"><ShieldCheck size={15}/><span>No martingale. One open contract at a time. Auto-entry stops at your session trade or loss limit. Losses remain possible.</span></div>
-        {signal&&<button className="bot-manual-action" disabled={!connected||!!activeTrade||inFlight.current} onClick={()=>void executeSignal(signal)}><Play size={15}/> Execute latest signal · {signal.symbol} · MATCH {signal.digit}</button>}
+        {signal&&<button className="bot-manual-action" disabled={!connected||!!activeTrade||inFlight.current||signal.status!=="OPEN"} onClick={()=>void executeSignal(signal)}><Play size={15}/> Execute latest signal · {signal.symbol} · MATCH {signal.digit}</button>}
       </article>
       <article className="bot-runner-card bot-session-card">
         <div className="bot-card-title"><div><span className="eyebrow">SESSION MONITOR</span><h2>Execution activity</h2></div><Activity size={18}/></div>
