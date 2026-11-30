@@ -132,7 +132,7 @@ export default function App() {
       if(tick.historical)return;
       const candidate=scanningRef.current&&symbol===selectedSymbolRef.current?evaluateMatches(symbol,next):null;
       if(candidate&&!signalKeys.current.has(candidate.id)&&!openSignalSymbolsRef.current.has(symbol)&&Date.now()-(lastSignalAtRef.current[symbol]??0)>=7000){signalKeys.current.add(candidate.id);lastSignalAtRef.current[symbol]=candidate.createdAt;openSignalSymbolsRef.current.add(symbol);setSignals(old=>[candidate,...old].slice(0,80));setPendingEntrySignal(candidate);}
-      setSignals(old=>{let changed=false;const updated=old.map(s=>{if(s.symbol!==symbol||s.status!=="OPEN"||s.id===candidate?.id||tick.epoch*1000<=s.createdAt)return s;changed=true;const observed=(s.observedTicks??0)+1;if(observed<1)return {...s,observedTicks:observed};const won=tick.digit===s.digit;const status:Signal["status"]=won?"WON":"LOST";return {...s,observedTicks:observed,exit:tick.quote,status};});return changed?updated:old;});
+      setSignals(old=>{let changed=false;const updated=old.map(s=>{if(s.symbol!==symbol||s.status!=="OPEN"||s.id===candidate?.id)return s;changed=true;const observed=(s.observedTicks??0)+1;if(observed<1)return {...s,observedTicks:observed};const won=tick.digit===s.digit;const status:Signal["status"]=won?"WON":"LOST";return {...s,observedTicks:observed,exit:tick.quote,status};});return changed?updated:old;});
     }});
     feedRef.current=feed;feed.connect();return()=>{feed.disconnect();feedRef.current=null;};
   },[loggedIn,accessGranted]);
