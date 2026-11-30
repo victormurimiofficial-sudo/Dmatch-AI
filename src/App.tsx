@@ -215,7 +215,7 @@ export default function App() {
       </article>
       <article className="panel market-list-panel dmatch-market-panel"><div className="panel-header compact"><div><div className="eyebrow">AVAILABLE INSTRUMENTS</div><h2>Volatility markets <span className="count-badge">{markets.length}</span></h2></div><button className="icon-btn" title="Focus market search" onClick={()=>document.querySelector<HTMLInputElement>(".market-search input")?.focus()}><Search size={17}/></button></div><div className="market-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search markets..."/></div><div className="market-list">{filteredMarkets.map(m=>{const arr=ticks[m.symbol]??[];const last=arr.at(-1)?.quote;return <button key={m.symbol} className={`market-row ${selected===m.symbol?"selected":""}`} onClick={()=>setSelected(m.symbol)}><span className="market-icon"><Activity size={15}/></span><span className="market-name"><b>{m.display_name}</b><small>{m.symbol}</small></span><span className="market-quote"><b>{last===undefined?"—":fmt(last,3)}</b><small>{arr.length?"Latest quote":"Waiting for data"}</small></span></button>;})}</div></article>
     </section>
-    </section>}
+    }
     {page==="history"&&<section className="dmatch-bottom-grid">
       <article className="panel dmatch-history-panel" id="signals"><div className="panel-header compact"><div><div className="eyebrow">RECORDED OUTCOMES</div><h2>Signal history</h2></div><div className="signal-tools"><select value={signalFilter} onChange={e=>setSignalFilter(e.target.value)} aria-label="Filter signal history"><option value="ALL">All</option><option value="OPEN">Open</option><option value="WON">Won</option><option value="LOST">Lost</option></select><span className="count-badge">{visibleSignals.length}</span></div></div>
         <div className="dmatch-history-summary"><div><span>WON</span><b>{wins}</b></div><div><span>LOST</span><b>{losses}</b></div><div><span>OBSERVED WIN RATE</span><b>{winRate===null?"—":winRate+"%"}</b></div></div>
@@ -225,7 +225,7 @@ export default function App() {
         <div className="dmatch-xml-tools"><div><b>Deriv DBot XML</b><small>Optional · validate a Digit Matches bot configuration</small></div><label className="bot-upload-btn" htmlFor="matches-xml"><Upload size={15}/>{botInfo?"Replace XML":"Load XML"}</label><input id="matches-xml" type="file" accept=".xml,text/xml,application/xml" onChange={handleBotUpload}/></div>{botInfo&&<div className="bot-file-name">{botInfo.name} · {botInfo.symbol}</div>}{botError&&<div className="bot-upload-error" role="alert">{botError}</div>}
       </article>
     </section>
-    </section>}
+    }
     <footer className="app-footer"><span>DMATCH AI <i>·</i> MARKET INTELLIGENCE</span><span>{signals.length} recorded observations</span></footer>
   </div><nav className="dmatch-mobile-nav" aria-label="Main navigation">
     <button className={page==="scanner"?"active":""} onClick={()=>setPage("scanner")}><LayoutDashboard size={18}/><span>Scanner</span></button>
