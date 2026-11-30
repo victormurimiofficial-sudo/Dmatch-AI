@@ -76,7 +76,7 @@ function AccessGate({ onUnlock }: { onUnlock: () => void }) {
 
 export default function App() {
   const [loggedIn,setLoggedIn]=useState(false); const [accessGranted,setAccessGranted]=useState(false); const [authChecking,setAuthChecking]=useState(true); const [introComplete,setIntroComplete]=useState(()=>localStorage.getItem("dmatch-intro-v2")==="complete");
-  const [dark,setDark]=useState(()=>localStorage.getItem("dmatch-theme")==="dark");
+  const [dark,setDark]=useState(()=>false);
   const [connection,setConnection]=useState<ConnectionState>("disconnected");
   const [markets,setMarkets]=useState<Market[]>(FALLBACK_MARKETS);
   const [selected,setSelected]=useState("R_100");
