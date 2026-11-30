@@ -37,7 +37,6 @@ export class DerivCandleFeed {
       this.onCandles(requested,[next]);
     }
   }
-  private send(payload:object){if(this.socket?.readyState===WebSocket.OPEN)this.socket.send(JSON.stringify(payload));}
   private schedule(){if(this.stopped||this.retryTimer!==undefined)return;const delay=Math.min(15000,1000*2**this.retry++);this.retryTimer=window.setTimeout(()=>{this.retryTimer=undefined;this.connect(this.symbol);},delay);}
   disconnect(){this.stopped=true;if(this.retryTimer!==undefined)window.clearTimeout(this.retryTimer);this.retryTimer=undefined;this.socket?.close();this.socket=null;}
 }
