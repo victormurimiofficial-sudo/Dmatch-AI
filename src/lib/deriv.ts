@@ -96,10 +96,9 @@ export class DerivFeed {
     this.retryTimer = window.setTimeout(() => { this.retryTimer = undefined; this.connect(); }, delay);
   }
   resume() {
-    if (this.stopped || this.ws?.readyState === WebSocket.OPEN) return;
+    if (this.stopped || (this.ws && this.ws.readyState !== WebSocket.CLOSED)) return;
     if (this.retryTimer) window.clearTimeout(this.retryTimer);
     this.retryTimer = undefined;
-    this.ws?.close();
     this.ws = null;
     this.subscriptions.clear();
     this.connect();
