@@ -175,7 +175,7 @@ export default function App() {
     <a className="nav-link nav-external" href="https://deriv.com/copy-trading" target="_blank" rel="noreferrer"><Users size={17}/> Copy trading <ArrowUpRight size={13}/></a>
     <a className="nav-link nav-external" href="https://www.tradingview.com/chart/" target="_blank" rel="noreferrer"><Activity size={17}/> TradingView <ArrowUpRight size={13}/></a>
     <button className="nav-link" onClick={()=>setPage("history")}><ShieldCheck size={17}/> Risk manager</button>
-    <a className="nav-link nav-external" href="https://deriv.com/bot/" target="_blank" rel="noreferrer"><Bot size={17}/> Deriv DBot <ArrowUpRight size={13}/></a>
+    <a className="nav-link nav-external" href="https://app.deriv.com/bot" target="_blank" rel="noreferrer"><Bot size={17}/> Deriv DBot <ArrowUpRight size={13}/></a>
     <div className="side-label side-label-spaced">PREFERENCES</div>
     <button className="nav-link" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>} {dark?"Light appearance":"Dark appearance"}</button>
     <div className="sidebar-bottom"><button className="nav-link logout" onClick={async()=>{await fetch("/api/logout",{method:"POST",credentials:"same-origin"}).catch(()=>{});setLoggedIn(false);setAccessGranted(false);}}><LogOut size={17}/> Sign out</button></div>
@@ -185,7 +185,7 @@ export default function App() {
     <a className="nav-link nav-external" title="Copy trading" href="https://deriv.com/copy-trading" target="_blank" rel="noreferrer"><Users size={17}/> Copy trading</a>
     <a className="nav-link nav-external" title="TradingView" href="https://www.tradingview.com/chart/" target="_blank" rel="noreferrer"><Activity size={17}/> TradingView</a>
     <button className="nav-link" title="Risk manager" onClick={()=>setPage("history")}><ShieldCheck size={17}/> Risk manager</button>
-    <a className="nav-link nav-external" title="Deriv DBot" href="https://deriv.com/bot/" target="_blank" rel="noreferrer"><Bot size={17}/> Deriv DBot</a>
+    <a className="nav-link nav-external" title="Deriv DBot" href="https://app.deriv.com/bot" target="_blank" rel="noreferrer"><Bot size={17}/> Deriv DBot</a>
     <div className="sidebar-bottom"><button className="nav-link" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>} {dark?"Light appearance":"Dark appearance"}</button><button className="nav-link logout" onClick={async()=>{await fetch("/api/logout",{method:"POST",credentials:"same-origin"}).catch(()=>{});setLoggedIn(false);setAccessGranted(false);}}><LogOut size={17}/> Sign out</button></div>
   </aside>
   {mobileMenu&&<button className="scrim" onClick={()=>setMobileMenu(false)} aria-label="Close menu"/>}
