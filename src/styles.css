@@ -81,3 +81,25 @@ html,body,#root{min-height:100%;margin:0}
  .welcome-minimal-actions{margin-top:18px!important}
  .welcome-minimal-footer{left:22px!important;bottom:calc(16px + env(safe-area-inset-bottom))!important}
 }
+
+/* Installed mobile auth: no oversized hero, balanced safe-area layout */
+@media(max-width:680px){
+ .auth-shell{display:block!important;min-height:100svh!important;background:#f5f6f8!important}
+ .auth-visual{display:none!important}
+ .auth-panel{box-sizing:border-box!important;min-height:100svh!important;min-height:100dvh!important;padding:calc(24px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;background:#f5f6f8!important}
+ .auth-panel>.brand{width:100%!important;max-width:430px!important;margin:0 auto 30px!important}
+ .auth-form{width:100%!important;max-width:430px!important;margin:0 auto!important}
+ .auth-form h2{font-size:27px!important;line-height:1.12!important;margin:9px 0 7px!important;letter-spacing:-.045em!important}
+ .auth-form>.muted{font-size:12px!important;line-height:1.55!important;margin:0 0 19px!important}
+ .auth-tabs{margin-bottom:21px!important}
+ .auth-form form{gap:9px!important}
+ .auth-form form>label{margin-top:7px!important;font-size:11px!important}
+ .auth-form form>input,.auth-form .password-wrap input{height:49px!important;font-size:14px!important;border-radius:9px!important}
+ .auth-submit{height:51px!important;margin-top:12px!important;border-radius:9px!important}
+ .auth-notice{margin-top:18px!important;padding:12px!important;font-size:10px!important;line-height:1.55!important}
+ .replay-intro{margin:18px auto 0!important;font-size:10px!important}
+ .auth-bottom{display:none!important}
+}
+@media(display-mode:standalone) and (max-width:680px){
+ .auth-panel{padding-top:calc(28px + env(safe-area-inset-top))!important}
+}
