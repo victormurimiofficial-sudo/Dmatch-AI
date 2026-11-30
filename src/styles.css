@@ -830,3 +830,6 @@ body{background:var(--bg);letter-spacing:-.01em}
  .bot-session-card{grid-column:auto}
  .bot-session-stats b{font-size:10px}
 }
+
+.strategy-preset{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:31px;margin-top:12px;padding:0 10px;border:1px solid color-mix(in srgb,var(--red) 35%,var(--line));border-radius:9px;background:color-mix(in srgb,var(--red) 7%,var(--panel));color:var(--red);font-size:8px;font-weight:650}
+.strategy-preset:hover{background:color-mix(in srgb,var(--red) 13%,var(--panel))}
