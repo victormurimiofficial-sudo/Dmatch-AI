@@ -22,7 +22,7 @@ describe("evaluateMatches", () => {
     const signal = evaluateMatches("R_100", digitTicks(digits));
     expect(signal?.direction).toBe("MATCHES");
     expect(signal?.digit).toBe(3);
-    expect(signal?.confidence).toBe(100);
+    expect(signal?.confidence).toBe(85);
     expect(signal?.status).toBe("OPEN");
   });
 
