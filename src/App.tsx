@@ -101,7 +101,7 @@ function AccessGate({ onUnlock }: { onUnlock: () => void }) {
 
 export default function App() {
   const [loggedIn,setLoggedIn]=useState(false); const [accessGranted,setAccessGranted]=useState(false); const [authChecking,setAuthChecking]=useState(true); const [introComplete,setIntroComplete]=useState(()=>localStorage.getItem("dmatch-intro-v2")==="complete");
-  const [dark,setDark]=useState(()=>false);
+  const [dark,setDark]=useState(()=>localStorage.getItem("dmatch-theme")!=="light");
   const [connection,setConnection]=useState<ConnectionState>("disconnected");
   const [markets,setMarkets]=useState<Market[]>(FALLBACK_MARKETS);
   const [selected,setSelected]=useState("R_100");
@@ -125,7 +125,7 @@ export default function App() {
     if(!loggedIn||!accessGranted)return;
     const feed=new DerivFeed({onState:setConnection,onMarkets:setMarkets,onTick:(symbol,tick)=>{
       if(!Number.isFinite(tick.quote)||!Number.isFinite(tick.epoch))return;
-      const allTicks=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch);const history=allTicks.filter(t=>t.historical).slice(-100);const live=allTicks.filter(t=>!t.historical).slice(-160);const next=[...history,...live].sort((a,b)=>a.epoch-b.epoch);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
+      const allTicks=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch);const history=allTicks.filter(t=>t.historical).slice(-500);const live=allTicks.filter(t=>!t.historical).slice(-600);const next=[...history,...live].sort((a,b)=>a.epoch-b.epoch);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
       if(tick.historical)return;
       const candidate=scanningRef.current?evaluateMatches(symbol,next):null;
       if(candidate&&!signalKeys.current.has(candidate.id)&&!openSignalSymbolsRef.current.has(symbol)&&Date.now()-(lastSignalAtRef.current[symbol]??0)>=7000){signalKeys.current.add(candidate.id);lastSignalAtRef.current[symbol]=candidate.createdAt;openSignalSymbolsRef.current.add(symbol);setSignals(old=>[candidate,...old].slice(0,80));}
