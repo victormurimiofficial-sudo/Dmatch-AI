@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Activity, ArrowUpRight, Bot, ChartCandlestick, ChevronDown, CircleHelp, Eye, EyeOff, FileCode2, Hash, LayoutDashboard, LockKeyhole, LogOut, Menu, Moon, Search, ShieldCheck, Sun, Upload, Users, X, Zap } from "lucide-react";
+import { Activity, ArrowUpRight, Bot, Activity, ChevronDown, CircleHelp, Eye, EyeOff, FileCode2, Hash, LayoutDashboard, LockKeyhole, LogOut, Menu, Moon, Search, ShieldCheck, Sun, Upload, Users, X, Zap } from "lucide-react";
 import { DerivFeed, FALLBACK_MARKETS } from "./lib/deriv";
 import { DerivCandleFeed, type Candle } from "./lib/candles";
 import { evaluateMatches, replayHistorical } from "./lib/scanner";
@@ -170,7 +170,7 @@ export default function App() {
     <button className="nav-link" onClick={()=>setPage("scanner")}><Activity size={17}/> Analysis tool</button>
     <button className="nav-link" onClick={()=>setPage("strategy")}><FileCode2 size={17}/> Free Bots XML</button>
     <a className="nav-link nav-external" href="https://deriv.com/copy-trading" target="_blank" rel="noreferrer"><Users size={17}/> Copy trading <ArrowUpRight size={13}/></a>
-    <a className="nav-link nav-external" href="https://www.tradingview.com/chart/" target="_blank" rel="noreferrer"><ChartCandlestick size={17}/> TradingView <ArrowUpRight size={13}/></a>
+    <a className="nav-link nav-external" href="https://www.tradingview.com/chart/" target="_blank" rel="noreferrer"><Activity size={17}/> TradingView <ArrowUpRight size={13}/></a>
     <button className="nav-link" onClick={()=>setPage("history")}><ShieldCheck size={17}/> Risk manager</button>
     <a className="nav-link nav-external" href="https://deriv.com/bot/" target="_blank" rel="noreferrer"><Bot size={17}/> Deriv DBot <ArrowUpRight size={13}/></a>
     <div className="side-label side-label-spaced">PREFERENCES</div>
@@ -224,7 +224,7 @@ export default function App() {
     <button onClick={()=>setPage("scanner")}><Activity size={18}/><span>Analysis</span></button>
     <button onClick={()=>setPage("strategy")}><FileCode2 size={18}/><span>Free XML</span></button>
     <a href="https://deriv.com/copy-trading" target="_blank" rel="noreferrer"><Users size={18}/><span>Copy</span></a>
-    <a href="https://www.tradingview.com/chart/" target="_blank" rel="noreferrer"><ChartCandlestick size={18}/><span>Charts</span></a>
+    <a href="https://www.tradingview.com/chart/" target="_blank" rel="noreferrer"><Activity size={18}/><span>Charts</span></a>
     <button onClick={()=>setPage("history")}><ShieldCheck size={18}/><span>Risk</span></button>
     <a href="https://deriv.com/bot/" target="_blank" rel="noreferrer"><Bot size={18}/><span>DBot</span></a>
   </nav></main></div>;
