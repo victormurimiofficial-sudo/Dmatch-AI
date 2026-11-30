@@ -164,14 +164,14 @@ export default function App() {
   return <div className="app-shell dmatch-workspace"><aside className={`sidebar ${mobileMenu?"sidebar-open":""}`}>
     <div className="brand side-brand"><img className="brand-image" src="/brand-mark.svg" alt="DMATCH AI logo"/><div><strong>DMATCH<span> AI</span></strong><small>MARKET INTELLIGENCE</small></div><button className="mobile-close icon-btn" onClick={()=>setMobileMenu(false)}><X size={18}/></button></div>
     <div className="side-label">WORKSPACE</div>
-    <button className={`nav-link ${page==="scanner"?"active":""}`} onClick={()=>setPage("scanner")}><LayoutDashboard size={17}/> Scanner</button>
-    <button className={`nav-link ${page==="markets"?"active":""}`} onClick={()=>setPage("markets")}><Activity size={17}/> Markets & chart</button>
-    <button className={`nav-link ${page==="history"?"active":""}`} onClick={()=>setPage("history")}><Zap size={17}/> Trade history</button>
-    <button className={`nav-link ${page==="strategy"?"active":""}`} onClick={()=>setPage("strategy")}><Upload size={17}/> Strategy AI</button>
+    <button className={`nav-link ${page==="scanner"?"active":""}`} title="Scanner" aria-label="Scanner" onClick={()=>setPage("scanner")}><LayoutDashboard size={17}/> Scanner</button>
+    <button className={`nav-link ${page==="markets"?"active":""}`} title="Markets and chart" aria-label="Markets and chart" onClick={()=>setPage("markets")}><Activity size={17}/> Markets & chart</button>
+    <button className={`nav-link ${page==="history"?"active":""}`} title="Trade history" aria-label="Trade history" onClick={()=>setPage("history")}><Zap size={17}/> Trade history</button>
+    <button className={`nav-link ${page==="strategy"?"active":""}`} title="Strategy AI" aria-label="Strategy AI" onClick={()=>setPage("strategy")}><Upload size={17}/> Strategy AI</button>
     <button className={`nav-link ${page==="bot"?"active":""}`} title="Digit Match Bot" onClick={()=>setPage("bot")}><Bot size={17}/> Digit Match Bot</button>
     <div className="side-label side-label-spaced">TRADING TOOLS</div>
-    <button className="nav-link" onClick={()=>setPage("scanner")}><Activity size={17}/> Analysis tool</button>
-    <button className="nav-link" onClick={()=>setPage("strategy")}><FileCode2 size={17}/> Free Bots XML</button>
+    <button className="nav-link" title="Analysis tool" aria-label="Analysis tool" onClick={()=>setPage("scanner")}><Activity size={17}/> Analysis tool</button>
+    <button className="nav-link" title="Free Bots XML" aria-label="Free Bots XML" onClick={()=>setPage("strategy")}><FileCode2 size={17}/> Free Bots XML</button>
     <a className="nav-link nav-external" href="https://deriv.com/copy-trading" target="_blank" rel="noreferrer"><Users size={17}/> Copy trading <ArrowUpRight size={13}/></a>
     <a className="nav-link nav-external" href="https://www.tradingview.com/chart/" target="_blank" rel="noreferrer"><Activity size={17}/> TradingView <ArrowUpRight size={13}/></a>
     <button className="nav-link" onClick={()=>setPage("history")}><ShieldCheck size={17}/> Risk manager</button>
