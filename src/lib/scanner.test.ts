@@ -40,6 +40,12 @@ describe("rolling digit analysis",()=>{
     expect(signal?.recentSampleSize).toBe(100);
     expect(signal?.status).toBe("OPEN");
   });
+  it("replays a qualified 1000-tick signal against the following tick",()=>{
+    const replay=replayHistorical("R_100",digitTicks([...risingTransitionPattern(),1],true));
+    expect(replay.trades).toBe(1);
+    expect(replay.wins).toBe(1);
+    expect(replay.winRate).toBe(100);
+  });
   it("does not mix live ticks into historical replay",()=>{
     const digits=risingTransitionPattern();
     expect(replayHistorical("R_100",digitTicks(digits,false)).trades).toBe(0);
