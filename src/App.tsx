@@ -175,29 +175,20 @@ export default function App() {
   return <div className="app-shell dmatch-workspace"><aside className={`sidebar ${mobileMenu?"sidebar-open":""}`}>
     <div className="brand side-brand"><img className="brand-image" src="/brand-mark.svg" alt="DMATCH AI logo"/><div><strong>DMATCH<span> AI</span></strong><small>MARKET INTELLIGENCE</small></div><button className="mobile-close icon-btn" onClick={()=>setMobileMenu(false)}><X size={18}/></button></div>
     <div className="side-label">WORKSPACE</div>
-    <button className={`nav-link ${page==="scanner"?"active":""}`} title="Scanner" aria-label="Scanner" onClick={()=>setPage("scanner")}><LayoutDashboard size={17}/> Scanner</button>
-    <button className={`nav-link ${page==="markets"?"active":""}`} title="Markets and chart" aria-label="Markets and chart" onClick={()=>setPage("markets")}><Activity size={17}/> Markets & chart</button>
-    <button className={`nav-link ${page==="history"?"active":""}`} title="Trade history" aria-label="Trade history" onClick={()=>setPage("history")}><Zap size={17}/> Trade history</button>
-    <button className={`nav-link ${page==="strategy"?"active":""}`} title="Strategy AI" aria-label="Strategy AI" onClick={()=>setPage("strategy")}><Upload size={17}/> Strategy AI</button>
-    <button className={`nav-link ${page==="bot"?"active":""}`} title="Digit Match Bot" onClick={()=>setPage("bot")}><Bot size={17}/> Digit Match Bot</button>
-    <div className="side-label side-label-spaced">TRADING TOOLS</div>
-    <button className="nav-link" title="Analysis tool" aria-label="Analysis tool" onClick={()=>setPage("scanner")}><Activity size={17}/> Analysis tool</button>
-    <button className="nav-link" title="Free Bots XML" aria-label="Free Bots XML" onClick={()=>setPage("strategy")}><FileCode2 size={17}/> Free Bots XML</button>
-    <a className="nav-link nav-external" href="https://deriv.com/copy-trading" target="_blank" rel="noreferrer"><Users size={17}/> Copy trading <ArrowUpRight size={13}/></a>
-    <a className="nav-link nav-external" href="https://www.tradingview.com/chart/" target="_blank" rel="noreferrer"><Activity size={17}/> TradingView <ArrowUpRight size={13}/></a>
-    <button className="nav-link" onClick={()=>setPage("history")}><ShieldCheck size={17}/> Risk manager</button>
-    <a className="nav-link nav-external" href="https://app.deriv.com/bot" target="_blank" rel="noreferrer"><Bot size={17}/> Deriv DBot <ArrowUpRight size={13}/></a>
-    <div className="side-label side-label-spaced">PREFERENCES</div>
-    <button className="nav-link" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>} {dark?"Light appearance":"Dark appearance"}</button>
-    <div className="sidebar-bottom"><button className="nav-link logout" onClick={async()=>{await fetch("/api/logout",{method:"POST",credentials:"same-origin"}).catch(()=>{});setLoggedIn(false);setAccessGranted(false);}}><LogOut size={17}/> Sign out</button></div>
-    <div className="side-label side-label-spaced">TOOLS</div>
-    <button className="nav-link" title="Analysis tool" onClick={()=>setPage("scanner")}><Activity size={17}/> Analysis</button>
-    <button className="nav-link" title="Free Bots XML" onClick={()=>setPage("strategy")}><FileCode2 size={17}/> Free Bots XML</button>
-    <a className="nav-link nav-external" title="Copy trading" href="https://deriv.com/copy-trading" target="_blank" rel="noreferrer"><Users size={17}/> Copy trading</a>
-    <a className="nav-link nav-external" title="TradingView" href="https://www.tradingview.com/chart/" target="_blank" rel="noreferrer"><Activity size={17}/> TradingView</a>
-    <button className="nav-link" title="Risk manager" onClick={()=>setPage("history")}><ShieldCheck size={17}/> Risk manager</button>
-    <a className="nav-link nav-external" title="Deriv DBot" href="https://app.deriv.com/bot" target="_blank" rel="noreferrer"><Bot size={17}/> Deriv DBot</a>
-    <div className="sidebar-bottom"><button className="nav-link" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>} {dark?"Light appearance":"Dark appearance"}</button><button className="nav-link logout" onClick={async()=>{await fetch("/api/logout",{method:"POST",credentials:"same-origin"}).catch(()=>{});setLoggedIn(false);setAccessGranted(false);}}><LogOut size={17}/> Sign out</button></div>
+    <button className={`nav-link ${page==="scanner"?"active":""}`} title="Scanner" aria-label="Scanner" onClick={()=>{setPage("scanner");setMobileMenu(false);}}><LayoutDashboard size={17}/> Scanner</button>
+    <button className={`nav-link ${page==="markets"?"active":""}`} title="Markets and chart" aria-label="Markets and chart" onClick={()=>{setPage("markets");setMobileMenu(false);}}><Activity size={17}/> Markets &amp; chart</button>
+    <button className={`nav-link ${page==="history"?"active":""}`} title="Trade history" aria-label="Trade history" onClick={()=>{setPage("history");setMobileMenu(false);}}><Zap size={17}/> Trade history</button>
+    <button className={`nav-link ${page==="strategy"?"active":""}`} title="Strategy AI" aria-label="Strategy AI" onClick={()=>{setPage("strategy");setMobileMenu(false);}}><Upload size={17}/> DBot XML Studio</button>
+    <button className={`nav-link ${page==="bot"?"active":""}`} title="Digit Match Bot" aria-label="Digit Match Bot" onClick={()=>{setPage("bot");setMobileMenu(false);}}><Bot size={17}/> Digit Match Bot</button>
+    <div className="side-label side-label-spaced desktop-tool-label">TRADING TOOLS</div>
+    <button className="nav-link desktop-tool" title="Analysis tool" onClick={()=>{setPage("scanner");setMobileMenu(false);}}><Activity size={17}/> Analysis tool</button>
+    <a className="nav-link nav-external desktop-tool" href="https://deriv.com/copy-trading" target="_blank" rel="noreferrer"><Users size={17}/> Copy trading <ArrowUpRight size={13}/></a>
+    <a className="nav-link nav-external desktop-tool" href="https://www.tradingview.com/chart/" target="_blank" rel="noreferrer"><Activity size={17}/> TradingView <ArrowUpRight size={13}/></a>
+    <a className="nav-link nav-external desktop-tool" href="https://app.deriv.com/bot" target="_blank" rel="noreferrer"><Bot size={17}/> Deriv DBot <ArrowUpRight size={13}/></a>
+    <div className="sidebar-bottom">
+      <button className="nav-link" title={dark?"Switch to light appearance":"Switch to dark appearance"} aria-label={dark?"Switch to light appearance":"Switch to dark appearance"} onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>} {dark?"Light appearance":"Dark appearance"}</button>
+      <button className="nav-link logout" title="Sign out" aria-label="Sign out" onClick={async()=>{await fetch("/api/logout",{method:"POST",credentials:"same-origin"}).catch(()=>{});setLoggedIn(false);setAccessGranted(false);}}><LogOut size={17}/> Sign out</button>
+    </div>
   </aside>
   {mobileMenu&&<button className="scrim" onClick={()=>setMobileMenu(false)} aria-label="Close menu"/>}
   <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu-btn" onClick={()=>setMobileMenu(true)}><Menu size={19}/></button><div className="crumb">DMATCH AI <span>/</span> <b>{page==="scanner"?"Matches scanner":page==="markets"?"Markets & chart":page==="history"?"Trade history":page==="bot"?"Digit Match Bot":"Strategy AI"}</b></div></div><div className="topbar-right"><button className="icon-btn" title="Help" aria-expanded={helpOpen} onClick={()=>setHelpOpen(!helpOpen)}><CircleHelp size={18}/></button><button className="icon-btn" title={dark?"Switch to light mode":"Switch to dark mode"} onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button><div className="avatar">DM</div></div></header>
