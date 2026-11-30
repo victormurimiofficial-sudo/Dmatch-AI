@@ -155,7 +155,7 @@ export default function App() {
     <div className="eyebrow">LIVE DIGIT INTELLIGENCE · DERIV</div>
     <h2>{scanning?"Scanner is active":"Ready when you are."}</h2>
     <p>{scanning?"Monitoring the supported Volatility markets for a historically observed Matches digit.":"Start the scan to analyse the Volatility watchlist and surface the strongest available Matches setup."}</p>
-    <div className="scan-workbench-meta"><span className={connection==="connected"?"live-dot":"idle-dot"}/>{connection==="connected"?"LIVE DERIV FEED":connection==="connecting"?"CONNECTING TO DERIV":"WAITING FOR MARKET FEED"}<span className="meta-divider"/> {selectedMarket?.symbol??selected}</div>
+    <div className="scan-workbench-meta"><span className={connection==="connected"?"live-dot":"idle-dot"}/>{connection==="connected"?"LIVE DERIV FEED":connection==="connecting"?"CONNECTING TO DERIV":"WAITING FOR MARKET FEED"}<span className="meta-divider"/>{selectedMarket?.symbol??selected}<span className="meta-divider"/>BEST: {bestMatches?`${bestMatches.market.symbol} · DIGIT ${bestMatches.signal?.digit}`:"Building sample"}</div>
   </div>
   <div className="scan-workbench-controls">
     <label htmlFor="scan-market">MARKET</label>
