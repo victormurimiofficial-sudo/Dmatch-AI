@@ -11,19 +11,13 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#f4f5f7",
-  "theme_color": "#f4f5f7",
+  "background_color": "#090b0f",
+  "theme_color": "#090b0f",
   "categories": [
     "finance",
     "productivity"
   ],
   "icons": [
-    {
-      "src": "/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    },
     {
       "src": "/icon-192.svg",
       "sizes": "192x192",
