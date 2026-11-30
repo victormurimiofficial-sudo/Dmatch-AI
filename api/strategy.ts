@@ -22,7 +22,7 @@ export default async function handler(req: VercelRequest,res: VercelResponse) {
   const body=typeof req.body==="string"?JSON.parse(req.body):req.body??{};
   const xml=typeof body.xml==="string"?body.xml:"";
   const instructions=typeof body.instructions==="string"?body.instructions.trim():"";
-  if(!xml||xml.length>MAX_XML||!/<xml\b/i.test(xml)||!/<\/xml\s*>/i.test(xml))return res.status(400).json({error:"Upload a valid Blockly XML workspace smaller than 1 MB."});
+  if(!xml||xml.length>MAX_XML||!/<xml\\b/i.test(xml)||!/<\\/xml\\s*>/i.test(xml)||XMLValidator.validate(xml)!==true)return res.status(400).json({error:"Upload a well-formed Blockly XML workspace smaller than 1 MB."});
   if(instructions.length<12||instructions.length>5000)return res.status(400).json({error:"Provide strategy instructions between 12 and 5,000 characters."});
   try {
     const response=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Authorization":`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({
@@ -39,7 +39,7 @@ export default async function handler(req: VercelRequest,res: VercelResponse) {
     const content=data?.choices?.[0]?.message?.content;
     const parsed=typeof content==="string"?JSON.parse(content):null;
     const output=typeof parsed?.xml==="string"?parsed.xml:"";
-    if(!output||output.length>MAX_XML||!/<xml\b/i.test(output)||!/<\/xml\s*>/i.test(output))return res.status(502).json({error:"The AI did not return a complete Blockly XML workspace. Please refine the instructions and try again."});
+    if(!output||output.length>MAX_XML||!/<xml\\b/i.test(output)||!/<\\/xml\\s*>/i.test(output)||XMLValidator.validate(output)!==true)return res.status(502).json({error:"The AI did not return well-formed Blockly XML. Please refine the instructions and try again."});
     return res.status(200).json({xml:output,summary:String(parsed.summary||"Modified XML generated.").slice(0,1200)});
   } catch(error) {
     return res.status(502).json({error:error instanceof Error?error.message:"Strategy AI generation failed."});
