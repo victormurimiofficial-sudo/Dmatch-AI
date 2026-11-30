@@ -135,6 +135,7 @@ export default function App() {
   useEffect(()=>{if(!loggedIn||!accessGranted||connection!=="connected")return;feedRef.current?.setSubscriptions(watchSymbols);},[loggedIn,accessGranted,connection,watchSymbols]);
   const selectedMarket=markets.find(m=>m.symbol===selected)??markets[0];const selectedTicks=ticks[selected]??[];
   const replay=useMemo(()=>replayHistorical(selected,selectedTicks.filter(t=>t.historical)),[selected,selectedTicks]);
+  const bestMatches=useMemo(()=>markets.map(m=>({market:m,signal:evaluateMatches(m.symbol,ticks[m.symbol]??[])})).filter(item=>item.signal!==null).sort((a,b)=>(b.signal?.confidence??0)-(a.signal?.confidence??0)||(b.signal?.patternMatches??0)-(a.signal?.patternMatches??0))[0]??null,[markets,ticks]);
   const current=selectedTicks.at(-1)?.quote;const previous=selectedTicks.at(-2)?.quote;
   const changeUp=current!==undefined&&previous!==undefined?current>=previous:true;
   const filteredMarkets=useMemo(()=>markets.filter(m=>(m.display_name+m.symbol).toLowerCase().includes(query.toLowerCase())),[markets,query]);
@@ -153,7 +154,7 @@ export default function App() {
   <div className="scan-workbench-copy">
     <div className="eyebrow">LIVE DIGIT INTELLIGENCE · DERIV</div>
     <h2>{scanning?"Scanner is active":"Ready when you are."}</h2>
-    <p>{scanning?"Monitoring the selected synthetic market for a statistically supported Matches digit.":"Choose a Volatility market, then start the scan to build a live Matches signal."}</p>
+    <p>{scanning?"Monitoring the supported Volatility markets for a historically observed Matches digit.":"Start the scan to analyse the Volatility watchlist and surface the strongest available Matches setup."}</p>
     <div className="scan-workbench-meta"><span className={connection==="connected"?"live-dot":"idle-dot"}/>{connection==="connected"?"LIVE DERIV FEED":connection==="connecting"?"CONNECTING TO DERIV":"WAITING FOR MARKET FEED"}<span className="meta-divider"/> {selectedMarket?.symbol??selected}</div>
   </div>
   <div className="scan-workbench-controls">
