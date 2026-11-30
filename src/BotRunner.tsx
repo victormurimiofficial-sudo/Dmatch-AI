@@ -72,7 +72,7 @@ export default function BotRunner({signal,countdown,visible}:Props){
           if(contract&&typeof contract==="object"){
             const profit=Number(contract.profit);
             if(Number.isFinite(profit))setActiveTrade(String(contract.contract_id??""));
-            if(contract.is_sold===1||contract.is_expired===1||contract.status==="won"||contract.status==="lost"){
+            if(Boolean(contract.is_sold)||Boolean(contract.is_expired)||contract.status==="won"||contract.status==="lost"){
               const finalProfit=Number.isFinite(profit)?profit:0;
               setSessionPnl(v=>v+finalProfit);
               setHistory(old=>old.map(row=>row.id===String(contract.contract_id)?{...row,status:finalProfit>=0?"WON":"LOST",profit:finalProfit}:row));
@@ -102,6 +102,7 @@ export default function BotRunner({signal,countdown,visible}:Props){
 
   const executeSignal=async(target:Signal)=>{
     if(inFlight.current||!socket.current||socket.current.readyState!==WebSocket.OPEN)return;
+    if(target.status!=="OPEN"||Date.now()-target.createdAt>15000){setError("This signal has expired. Wait for a fresh Dmatch signal before entering.");return;}
     if(activeTrade){setError("Wait for the open contract to settle before another entry.");return;}
     if(tradeCount>=limitsRef.current.maxTrades){setAutoEntry(false);setError("Session trade limit reached. Review your results before restarting.");return;}
     if(sessionPnl<=-limitsRef.current.stopLoss){setAutoEntry(false);setError("Session stop-loss limit reached. Auto-entry has been stopped.");return;}
