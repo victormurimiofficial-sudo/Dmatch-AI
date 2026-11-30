@@ -232,5 +232,12 @@ export default function App() {
     </section>
     }
     <footer className="app-footer"><span>DMATCH AI <i>·</i> MARKET INTELLIGENCE</span><span>{signals.length} recorded observations</span></footer>
-  </div></main></div>;
+  </div></main>
+  <nav className="dmatch-mobile-dock" aria-label="Primary navigation">
+    <button className={page==="scanner"?"active":""} aria-current={page==="scanner"?"page":undefined} onClick={()=>setPage("scanner")}><LayoutDashboard/><span>Scanner</span></button>
+    <button className={page==="markets"?"active":""} aria-current={page==="markets"?"page":undefined} onClick={()=>setPage("markets")}><Activity/><span>Markets</span></button>
+    <button className={page==="history"?"active":""} aria-current={page==="history"?"page":undefined} onClick={()=>setPage("history")}><Zap/><span>History</span></button>
+    <button className={page==="strategy"?"active":""} aria-current={page==="strategy"?"page":undefined} onClick={()=>setPage("strategy")}><Upload/><span>XML Studio</span></button>
+    <button className={page==="bot"?"active":""} aria-current={page==="bot"?"page":undefined} onClick={()=>setPage("bot")}><Bot/><span>Bot</span></button>
+  </nav></div>;
 }
