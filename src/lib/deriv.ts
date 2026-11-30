@@ -95,6 +95,15 @@ export class DerivFeed {
     const delay = Math.min(15000, 1000 * 2 ** this.retry++);
     this.retryTimer = window.setTimeout(() => { this.retryTimer = undefined; this.connect(); }, delay);
   }
+  resume() {
+    if (this.stopped || this.ws?.readyState === WebSocket.OPEN) return;
+    if (this.retryTimer) window.clearTimeout(this.retryTimer);
+    this.retryTimer = undefined;
+    this.ws?.close();
+    this.ws = null;
+    this.subscriptions.clear();
+    this.connect();
+  }
   disconnect() { this.stopped = true; if (this.retryTimer) window.clearTimeout(this.retryTimer); this.ws?.close(); this.ws = null; }
 }
 export { FALLBACK_MARKETS };
