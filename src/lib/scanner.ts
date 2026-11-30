@@ -1,17 +1,5 @@
 import type { Signal, Tick } from "../types";
 
-export function lastDigit(quote: number, pipSize?: number): number | null {
-  if (!Number.isFinite(quote)) return null;
-  if (pipSize && Number.isFinite(pipSize) && pipSize > 0) {
-    const decimals = Math.max(0, Math.min(10, Math.round(-Math.log10(pipSize))));
-    const scaled = Math.round(Math.abs(quote) * (10 ** decimals));
-    return scaled % 10;
-  }
-  const decimal = String(Math.abs(quote)).split(".")[1] ?? "";
-  const digit = decimal.slice(-1);
-  return digit && /\\d/.test(digit) ? Number(digit) : null;
-}
-
 /**
  * Digit Matches research model:
  * - Uses the actual last digit supplied by Deriv's quote precision.
