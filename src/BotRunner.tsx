@@ -108,6 +108,7 @@ export default function BotRunner({signal,countdown,visible}:Props){
     if(sessionPnl<=-limitsRef.current.stopLoss){setAutoEntry(false);setError("Session stop-loss limit reached. Auto-entry has been stopped.");return;}
     const amount=Number(stake);
     if(!Number.isFinite(amount)||amount<=0){setError("Enter a valid stake greater than zero.");return;}
+    if(sessionPnl-amount < -limitsRef.current.stopLoss){setAutoEntry(false);setError("This stake is larger than the remaining session loss allowance. Reduce the stake or review the session.");return;}
     inFlight.current=true;setError("");setMessage(`Requesting a fresh ${target.digit} Matches price for ${target.symbol}…`);
     try{
       const quote=await request({proposal:1,amount,basis:"stake",contract_type:"DIGITMATCH",currency,duration:1,duration_unit:"t",barrier:String(target.digit),underlying_symbol:target.symbol});
