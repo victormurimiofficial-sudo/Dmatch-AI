@@ -1,0 +1,36 @@
+.dmatch-entry-countdown {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 112px;
+  gap:18px;
+  align-items:center;
+  margin:16px 0;
+  padding:20px 22px 14px;
+  border:1px solid #e8d8aa;
+  border-radius:18px;
+  background:linear-gradient(112deg,#fffdf8 0%,#fff 62%,#faf3e3 100%);
+  box-shadow:0 12px 30px rgba(83,65,30,.07);
+  color:#24221e;
+}
+.entry-countdown-main{min-width:0}
+.entry-countdown-kicker{display:flex;align-items:center;gap:7px;color:#9a7930;font-size:9px;font-weight:800;letter-spacing:.14em}
+.entry-countdown-title{display:block;margin-top:10px;font-size:20px;line-height:1.25;font-weight:750;letter-spacing:-.04em}
+.entry-countdown-title span{color:#b99b58}
+.entry-countdown-main p{margin:8px 0 5px;color:#625d54;font-size:12px;line-height:1.55}
+.entry-countdown-main>small{color:#81796c;font-size:10px}
+.entry-countdown-clock{display:grid;justify-items:center;align-content:center;min-height:108px;padding:10px;border:1px solid #ead9a9;border-radius:15px;background:#fff9e9}
+.entry-countdown-clock>span{color:#8c7136;font-size:8px;font-weight:800;letter-spacing:.16em}
+.entry-countdown-clock strong{margin:1px 0;font-size:48px;line-height:1;font-weight:800;letter-spacing:-.08em;font-variant-numeric:tabular-nums;color:#171614}
+.entry-countdown-clock small{color:#81745a;font-size:8px;font-weight:700;letter-spacing:.13em}
+.entry-countdown-foot{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding-top:11px;border-top:1px solid #eee7d9;color:#766b57;font-size:10px}
+.entry-countdown-foot span{flex:1}
+.entry-countdown-foot svg{flex:none;color:#a18443}
+.entry-countdown-disclaimer{grid-column:1/-1;margin:0;color:#989084;font-size:9px;line-height:1.45}
+@media(max-width:520px){
+  .dmatch-entry-countdown{grid-template-columns:minmax(0,1fr) 86px;gap:10px;padding:15px 13px 12px;border-radius:15px}
+  .entry-countdown-title{font-size:16px}
+  .entry-countdown-main p{font-size:10px}
+  .entry-countdown-main>small{font-size:9px}
+  .entry-countdown-clock{min-height:94px;padding:8px}
+  .entry-countdown-clock strong{font-size:40px}
+  .entry-countdown-foot{font-size:9px;align-items:flex-start}
+}
