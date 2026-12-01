@@ -42,5 +42,10 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "review/clean-signal-layout": false
+    }
+  }
 }
