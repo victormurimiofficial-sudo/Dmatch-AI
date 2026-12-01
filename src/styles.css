@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;450;500;550;600;650;700;750&family=Geist+Mono:wght@400;500;600&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{font-family:'DM Sans',sans-serif;font-synthesis:none;text-rendering:optimizeLegibility;--red:#d92735;--green:#27b47e;--bg:#f4f5f7;--panel:#fff;--panel2:#f7f8fa;--line:#e6e8ec;--text:#171a20;--muted:#7b8491;--soft:#525b68;--input:#f6f7f9;--shadow:0 12px 36px rgba(20,30,50,.045)}
