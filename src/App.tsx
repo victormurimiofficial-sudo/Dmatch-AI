@@ -6,14 +6,15 @@ import { analyseDigits, evaluateMatches, settleOnNextTick } from "./lib/scanner"
 import StrategyAI from "./StrategyAI";
 import BotRunner from "./BotRunner";
 import LiveCandleChart from "./components/LiveCandleChart";
+import PublicLanding from "./PublicLanding";
 import type { ConnectionState, Market, Signal, Tick } from "./types";
 
 const fmt = (n: number, digits = 4) => Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: digits }) : "—";
 const time = (stamp: number) => new Date(stamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 const outcomeLabel = (status: Signal["status"]) => status === "OPEN" ? "PENDING" : "EXPIRED";
 
-function Login({ onLocalAuth, onReplayIntro }: { onLocalAuth: (username: string) => Promise<string | null>; onReplayIntro: () => void }) {
-  const [mode,setMode]=useState<"signin"|"create">("signin");
+function Login({ onLocalAuth, onReplayIntro, onBackToLanding, initialMode }: { onLocalAuth: (username: string) => Promise<string | null>; onReplayIntro: () => void; onBackToLanding: () => void; initialMode: "signin"|"create" }) {
+  const [mode,setMode]=useState<"signin"|"create">(initialMode);
   const [username,setUsername]=useState(""); const [password,setPassword]=useState("");
   const [visible,setVisible]=useState(false); const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
   const submit=async(event:FormEvent)=>{event.preventDefault();setError("");setBusy(true);try{
@@ -38,7 +39,7 @@ function Login({ onLocalAuth, onReplayIntro }: { onLocalAuth: (username: string)
     const sessionError=await onLocalAuth(local.username);if(sessionError)setError(sessionError);
   }catch{setError("Unable to complete this step. Please try again.");}finally{setBusy(false);}};
   return <main className="auth-shell"><div className="auth-visual"><div className="auth-grid"/><div className="auth-visual-copy"><div className="eyebrow"><span className="live-dot"/> MARKET INTELLIGENCE</div><h1>Read the market.<br/><em>See the pattern.</em></h1><p>One focused workspace for live synthetic indices, tick behaviour and transparent signal tracking.</p><div className="visual-stat"><span className="visual-stat-line"/><span>DERIV PUBLIC MARKET DATA</span></div></div><div className="visual-foot">DMATCH AI <span>BUILT FOR DISCIPLINED DECISIONS</span></div></div>
-  <section className="auth-panel"><div className="brand"><img className="brand-image" src="/brand-mark.svg" alt="DMATCH AI logo"/><div><strong>DMATCH<span> AI</span></strong><small>MARKET INTELLIGENCE</small></div></div><div className="auth-form"><div className="eyebrow">{mode==="create"?"CREATE YOUR ACCOUNT":"WELCOME BACK"}</div><h2>{mode==="create"?"Create your account":"Sign in"}</h2><p className="muted">{mode==="create"?"Use an email or username and password.":"Sign in with the account saved on this device."}</p><div className="auth-tabs"><button type="button" className={mode==="signin"?"active":""} onClick={()=>{setMode("signin");setError("");}}>Sign in</button><button type="button" className={mode==="create"?"active":""} onClick={()=>{setMode("create");setError("");}}>Create account</button></div><form onSubmit={submit}><label>Email / username</label><input value={username} onChange={e=>setUsername(e.target.value)} placeholder="Enter email or username" autoComplete="username" minLength={3} required/><label>Password</label><div className="password-wrap"><input type={visible?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder={mode==="create"?"Create a password (8+ characters)":"Enter password"} autoComplete={mode==="create"?"new-password":"current-password"} required/><button type="button" className="show-password" onClick={()=>setVisible(!visible)} aria-label="Toggle password visibility">{visible?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>{error&&<div className="login-error" role="alert">{error}</div>}<button className="primary-btn auth-submit" type="submit" disabled={busy}>{busy?(mode==="create"?"Creating account…":"Signing in…"):(mode==="create"?"Create account":"Continue")} {!busy&&<ArrowUpRight size={17}/>}</button></form><div className="auth-notice"><LockKeyhole size={15}/><span>After signing in, the next screen asks for your private workspace access code. Accounts are saved on this device.</span></div><button type="button" className="replay-intro" onClick={onReplayIntro}>Replay the DMATCH introduction</button></div><div className="auth-bottom">© 2026 DMATCH AI <span>MARKET INTELLIGENCE</span></div></section></main>;
+  <section className="auth-panel"><div className="brand"><img className="brand-image" src="/brand-mark.svg" alt="DMATCH AI logo"/><div><strong>DMATCH<span> AI</span></strong><small>MARKET INTELLIGENCE</small></div></div><div className="auth-form"><button className="auth-back" type="button" onClick={onBackToLanding}>← Back to home</button><div className="eyebrow">{mode==="create"?"CREATE YOUR ACCOUNT":"WELCOME BACK"}</div><h2>{mode==="create"?"Create your account":"Sign in"}</h2><p className="muted">{mode==="create"?"Use an email or username and password.":"Sign in with the account saved on this device."}</p><div className="auth-tabs"><button type="button" className={mode==="signin"?"active":""} onClick={()=>{setMode("signin");setError("");}}>Sign in</button><button type="button" className={mode==="create"?"active":""} onClick={()=>{setMode("create");setError("");}}>Create account</button></div><form onSubmit={submit}><label>Email / username</label><input value={username} onChange={e=>setUsername(e.target.value)} placeholder="Enter email or username" autoComplete="username" minLength={3} required/><label>Password</label><div className="password-wrap"><input type={visible?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder={mode==="create"?"Create a password (8+ characters)":"Enter password"} autoComplete={mode==="create"?"new-password":"current-password"} required/><button type="button" className="show-password" onClick={()=>setVisible(!visible)} aria-label="Toggle password visibility">{visible?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>{error&&<div className="login-error" role="alert">{error}</div>}<button className="primary-btn auth-submit" type="submit" disabled={busy}>{busy?(mode==="create"?"Creating account…":"Signing in…"):(mode==="create"?"Create account":"Continue")} {!busy&&<ArrowUpRight size={17}/>}</button></form><div className="auth-notice"><LockKeyhole size={15}/><span>After signing in, the next screen asks for your private workspace access code. Accounts are saved on this device.</span></div><button type="button" className="replay-intro" onClick={onReplayIntro}>Replay the DMATCH introduction</button></div><div className="auth-bottom">© 2026 DMATCH AI <span>MARKET INTELLIGENCE</span></div></section></main>;
 }
 type LocalAccount = { username: string; salt: string; hash: string };
 const ACCOUNT_KEY = "dmatch-account-v1";
@@ -92,7 +93,8 @@ function AccessGate({ onUnlock }: { onUnlock: () => void }) {
 }
 
 export default function App() {
-  const [loggedIn,setLoggedIn]=useState(false); const [accessGranted,setAccessGranted]=useState(false); const [authChecking,setAuthChecking]=useState(true); const [introComplete,setIntroComplete]=useState(()=>localStorage.getItem("dmatch-intro-v2")==="complete");
+  const [loggedIn,setLoggedIn]=useState(false); const [accessGranted,setAccessGranted]=useState(false); const [authChecking,setAuthChecking]=useState(true);
+  const [authMode,setAuthMode]=useState<"signin"|"create"|null>(null); const [introRequested,setIntroRequested]=useState(false);
   const [dark,setDark]=useState(()=>localStorage.getItem("dmatch-wallet-theme")!=="light");
   const [connection,setConnection]=useState<ConnectionState>("disconnected");
   const [markets,setMarkets]=useState<Market[]>(FALLBACK_MARKETS);
@@ -175,9 +177,10 @@ export default function App() {
   const previousQuote=selectedTicks.at(-2)?.quote;const changeUp=current!==undefined&&previousQuote!==undefined?current>=previousQuote:true;
   const filteredMarkets=useMemo(()=>markets.filter(m=>(m.display_name+m.symbol).toLowerCase().includes(query.toLowerCase())),[markets,query]);
   const visibleSignals=useMemo(()=>signals.filter(s=>signalFilter==="ALL"||s.status===signalFilter),[signals,signalFilter]);
-  if(!introComplete)return <WelcomeFlow onComplete={()=>{localStorage.setItem("dmatch-intro-v2","complete");setIntroComplete(true);}}/>;
   if(authChecking)return <main className="auth-loading"><img className="brand-image" src="/brand-mark.svg" alt="DMATCH AI logo"/><span>Checking secure session…</span></main>;
-  if(!loggedIn)return <Login onLocalAuth={async(username)=>{try{const response=await fetch("/api/device-session",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({username})});const data=await response.json().catch(()=>({}));if(!response.ok)return data.error??`Account session unavailable (HTTP ${response.status}). Check the server session configuration.`;setLoggedIn(true);return null;}catch{return "The account session endpoint could not be reached. Please check the deployment and try again.";}}} onReplayIntro={()=>{localStorage.removeItem("dmatch-intro-v2");setIntroComplete(false);}}/>;
+  if(introRequested)return <WelcomeFlow onComplete={()=>{localStorage.setItem("dmatch-intro-v2","complete");setIntroRequested(false);}}/>;
+  if(!loggedIn&&!authMode)return <PublicLanding onLogin={()=>setAuthMode("signin")} onSignUp={()=>setAuthMode("create")}/>;
+  if(!loggedIn)return <Login initialMode={authMode??"signin"} onBackToLanding={()=>setAuthMode(null)} onLocalAuth={async(username)=>{try{const response=await fetch("/api/device-session",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({username})});const data=await response.json().catch(()=>({}));if(!response.ok)return data.error??`Account session unavailable (HTTP ${response.status}). Check the server session configuration.`;setAuthMode(null);setLoggedIn(true);return null;}catch{return "The account session endpoint could not be reached. Please check the deployment and try again.";}}} onReplayIntro={()=>{setAuthMode(null);setIntroRequested(true);}}/>;
   if(!accessGranted)return <AccessGate onUnlock={()=>setAccessGranted(true)}/>;
   const closeNavigation=()=>{setNavigationOpen(false);navTriggerRef.current?.focus();};
   return <div className="app-shell dmatch-workspace"><aside id="workspace-navigation" className={`sidebar ${navigationOpen?"sidebar-open":""}`} aria-label="Workspace navigation">
@@ -195,7 +198,7 @@ export default function App() {
     <a className="nav-link nav-external desktop-tool" href="https://app.deriv.com/bot" target="_blank" rel="noreferrer" onClick={closeNavigation}><Bot size={17}/> Deriv DBot <ArrowUpRight size={13}/></a>
     <div className="sidebar-bottom">
       <button className="nav-link" title={dark?"Switch to light appearance":"Switch to dark appearance"} aria-label={dark?"Switch to light appearance":"Switch to dark appearance"} onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>} {dark?"Light appearance":"Dark appearance"}</button>
-      <button className="nav-link logout" title="Sign out" aria-label="Sign out" onClick={async()=>{await fetch("/api/logout",{method:"POST",credentials:"same-origin"}).catch(()=>{});setLoggedIn(false);setAccessGranted(false);}}><LogOut size={17}/> Sign out</button>
+      <button className="nav-link logout" title="Sign out" aria-label="Sign out" onClick={async()=>{await fetch("/api/logout",{method:"POST",credentials:"same-origin"}).catch(()=>{});setLoggedIn(false);setAccessGranted(false);setAuthMode(null);}}><LogOut size={17}/> Sign out</button>
     </div>
   </aside>
   {navigationOpen&&<button type="button" className="scrim" onClick={closeNavigation} aria-label="Close navigation"/>}
@@ -247,11 +250,5 @@ export default function App() {
     }
     <footer className="app-footer"><span>DMATCH AI <i>·</i> MARKET INTELLIGENCE</span><span>{signals.length} recorded observations</span></footer>
   </div></main>
-  <nav className="dmatch-mobile-dock" aria-label="Primary navigation">
-    <button className={page==="scanner"?"active":""} aria-current={page==="scanner"?"page":undefined} onClick={()=>setPage("scanner")}><LayoutDashboard/><span>Scanner</span></button>
-    <button className={page==="markets"?"active":""} aria-current={page==="markets"?"page":undefined} onClick={()=>setPage("markets")}><Activity/><span>Markets</span></button>
-    <button className={page==="history"?"active":""} aria-current={page==="history"?"page":undefined} onClick={()=>setPage("history")}><Zap/><span>History</span></button>
-    <button className={page==="strategy"?"active":""} aria-current={page==="strategy"?"page":undefined} onClick={()=>setPage("strategy")}><Upload/><span>XML Studio</span></button>
-    <button className={page==="bot"?"active":""} aria-current={page==="bot"?"page":undefined} onClick={()=>setPage("bot")}><Bot/><span>Bot</span></button>
-  </nav></div>;
+  </div>;
 }
