@@ -1,5 +1,5 @@
-# Work in progress: do not merge or deploy
+# Review branch: patch only
 
-This review branch contains an experimental scanner and best-first signal layout. It is not ready for trading or production. Safety and account-security work, combined tests, and real-device visual checks are outstanding. The separately prepared navigation and other work have not been integrated into this branch. Screening scores are not win probabilities.
+The scanner and best-first signal layout are provided as an encoded split patch under review/. The application files are unchanged from main. This is not ready for trading, merging or deployment; safety fixes, integration and testing remain outstanding. The drawer is not included.
 
-Automatic Vercel deployments are disabled for this review branch; retain the current production configuration on main.
+To reconstruct for review: concatenate the numbered scanner-patch parts in order, base64-decode, then gunzip. Apply only to the documented baseline after review.
