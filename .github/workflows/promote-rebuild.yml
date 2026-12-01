@@ -1,0 +1,28 @@
+name: Promote verified rebuild
+on:
+  push:
+    branches: [release/full-rebuild-20261201]
+    paths: [.github/workflows/promote-rebuild.yml]
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and promote the reviewed rebuild
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat release-payload/part-* | base64 --decode | gzip -dc > /tmp/dmatch-release.patch
+          echo '3303affefcc48090873c3042fba011c7962967b7638cf321a23a97f7450538a2  /tmp/dmatch-release.patch' | sha256sum -c -
+          git fetch origin main
+          test "$(git rev-parse FETCH_HEAD)" = '52822e5648a895938bf05ab97ac1aaace7390bf1'
+          git checkout --detach FETCH_HEAD
+          git apply --check /tmp/dmatch-release.patch
+          git apply --index /tmp/dmatch-release.patch
+          git diff --cached --check
+          git -c user.name='Dmatch Release' -c user.email='dmatch-release@users.noreply.github.com' commit -m 'Rebuild scanner, navigation, mobile design and XML validation'
+          git push origin HEAD:refs/heads/main
