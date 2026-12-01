@@ -1,6 +1,15 @@
 import type { Signal, Tick } from "../types";
 
-export type DigitMetric = {digit:number;baselineFrequency:number;recentFrequency:number;frequencyLift:number;transitionRate:number;recentTransitionRate:number;transitionSamples:number;recentTransitionSamples:number};
+export type DigitMetric = {
+  digit: number;
+  baselineFrequency: number;
+  recentFrequency: number;
+  frequencyLift: number | null;
+  transitionRate: number;
+  recentTransitionRate: number;
+  transitionSamples: number;
+  recentTransitionSamples: number;
+};
 export type DigitAnalysis = {
   digitStats: DigitMetric[];
   sampleSize: number;
@@ -11,113 +20,188 @@ export type DigitAnalysis = {
   recentTransitionRate: number;
   transitionSamples: number;
   recentTransitionSamples: number;
-  frequencyLift: number;
-  transitionLift: number;
+  frequencyLift: number | null;
+  transitionLift: number | null;
+  /** A deterministic ranking heuristic, not a probability or forecast. */
   strength: number;
   currentDigit: number;
   targetDigit: number;
 };
 
+type TransitionStats = { contexts: number; hits: number; rate: number };
+type Candidate = {
+  targetDigit: number;
+  longTransition: TransitionStats;
+  recentTransition: TransitionStats;
+  targetFrequency: number;
+  recentFrequency: number;
+  frequencyLift: number | null;
+  transitionLift: number | null;
+  strength: number;
+};
+
 function cleanTicks(ticks: Tick[]): Tick[] {
-  const sorted = ticks
-    .filter(t => Number.isFinite(t.epoch) && Number.isFinite(t.quote) && Number.isInteger(t.digit) && t.digit! >= 0 && t.digit! <= 9)
-    .sort((a,b) => a.epoch-b.epoch);
-  // Deriv timestamps have one-second precision. Keep distinct prices that arrive
-  // within the same second; collapsing by epoch silently deletes real tick events.
-  const unique = new Map<string,Tick>();
-  for (const tick of sorted) unique.set(`${tick.epoch}:${tick.quote}`,tick);
-  return [...unique.values()];
+  // One event is one observation. Identical quotes and same-second timestamps
+  // are valid Deriv ticks and must not be deduplicated.
+  return ticks
+    .filter((tick) => Number.isFinite(tick.epoch) && Number.isFinite(tick.quote)
+      && Number.isInteger(tick.digit) && tick.digit! >= 0 && tick.digit! <= 9)
+    .slice()
+    .sort((a, b) => a.epoch - b.epoch);
 }
 
-function countDigit(digits: number[], target: number) {
-  return digits.reduce((n,d)=>n+(d===target?1:0),0);
-}
-
-function transitionStats(digits: number[], from: number, to: number) {
-  let contexts=0,hits=0;
-  for(let i=0;i<digits.length-1;i++){
-    if(digits[i]===from){contexts++;if(digits[i+1]===to)hits++;}
+function transitionStats(digits: number[], from: number, to: number): TransitionStats {
+  let contexts = 0;
+  let hits = 0;
+  for (let i = 0; i < digits.length - 1; i += 1) {
+    if (digits[i] === from) {
+      contexts += 1;
+      if (digits[i + 1] === to) hits += 1;
+    }
   }
-  return {contexts,hits,rate:(hits+1)/(contexts+10)};
+  return { contexts, hits, rate: contexts ? hits / contexts : 0 };
+}
+
+function countDigit(digits: number[], target: number): number {
+  return digits.reduce((count, digit) => count + Number(digit === target), 0);
+}
+
+function pct(value: number): number {
+  return Math.round(value * 1000) / 10;
+}
+
+function ratio(recent: number, baseline: number): number | null {
+  // A zero empirical baseline makes a multiplicative lift undefined.
+  return baseline > 0 ? Math.round((recent / baseline) * 100) / 100 : null;
+}
+
+function makeCandidates(digits: number[]): Candidate[] {
+  const recent = digits.slice(-100);
+  const currentDigit = digits[digits.length - 1];
+  return Array.from({ length: 10 }, (_, targetDigit) => {
+    const longTransition = transitionStats(digits, currentDigit, targetDigit);
+    const recentTransition = transitionStats(recent, currentDigit, targetDigit);
+    const targetFrequency = countDigit(digits, targetDigit) / digits.length;
+    const recentFrequency = countDigit(recent, targetDigit) / recent.length;
+    const frequencyLift = ratio(recentFrequency, targetFrequency);
+    const transitionLift = ratio(recentTransition.rate, longTransition.rate);
+    // This bounded score only ranks observed differences. It is not calibrated
+    // and must never be presented as a chance of winning or expected return.
+    const rawScore = Math.max(0, recentTransition.rate - longTransition.rate) * 60
+      + Math.max(0, recentFrequency - targetFrequency) * 40;
+    const strength = Math.round(Math.min(100, rawScore));
+    return { targetDigit, longTransition, recentTransition, targetFrequency,
+      recentFrequency, frequencyLift, transitionLift, strength };
+  });
 }
 
 /**
- * Dmatch rolling-window model:
- * - Long window: up to 1,000 observed ticks.
- * - Short window: latest 100 observed ticks.
- * - Studies overall digit frequency and conditional transitions (e.g. 9 -> 1).
- * - Compares recent behaviour with the longer baseline and requires adequate samples.
- * The displayed strength is a screening score, not a forecast or guaranteed win probability.
+ * Describes the most recent 100 of exactly the latest 1,000 valid tick events.
+ * Reported rates are empirical counts, not smoothed estimates or forecasts.
  */
 export function analyseDigits(ticks: Tick[]): DigitAnalysis | null {
-  const all=cleanTicks(ticks).slice(-1000);
-  if(all.length<1000)return null;
-  const digits=all.map(t=>t.digit!);
-  const recent=digits.slice(-100);
-  const currentDigit=digits[digits.length-1];
-  const candidates=Array.from({length:10},(_,targetDigit)=>{
-    const longTransition=transitionStats(digits,currentDigit,targetDigit);
-    const recentTransition=transitionStats(recent,currentDigit,targetDigit);
-    const targetFrequency=countDigit(digits,targetDigit)/digits.length;
-    const recentFrequency=countDigit(recent,targetDigit)/recent.length;
-    const frequencyLift=recentFrequency/Math.max(targetFrequency,0.001);
-    const transitionLift=recentTransition.rate/Math.max(longTransition.rate,0.001);
-    const blendedTransition=longTransition.rate*.65+recentTransition.rate*.35;
-    const blendedFrequency=targetFrequency*.35+recentFrequency*.65;
-    const expected=Math.max(0.1,targetFrequency);
-    const strength=Math.round(Math.min(99,Math.max(0,(blendedTransition*.55+blendedFrequency*.45-expected)*420)));
-    return {targetDigit,longTransition,recentTransition,targetFrequency,recentFrequency,frequencyLift,transitionLift,blendedTransition,strength};
-  }).sort((a,b)=>b.strength-a.strength);
-  const best=candidates[0];
-  if(!best)return null;
+  const all = cleanTicks(ticks).slice(-1000);
+  if (all.length !== 1000) return null;
+  const digits = all.map((tick) => tick.digit!);
+  const recent = digits.slice(-100);
+  const currentDigit = digits[digits.length - 1];
+  const candidates = makeCandidates(digits);
+  const best = candidates.slice().sort((a, b) => b.strength - a.strength || a.targetDigit - b.targetDigit)[0];
+  if (!best) return null;
   return {
-    digitStats:candidates.slice().sort((a,b)=>a.targetDigit-b.targetDigit).map(item=>({digit:item.targetDigit,baselineFrequency:Math.round(item.targetFrequency*1000)/10,recentFrequency:Math.round(item.recentFrequency*1000)/10,frequencyLift:Math.round(item.frequencyLift*100)/100,transitionRate:Math.round(item.longTransition.rate*1000)/10,recentTransitionRate:Math.round(item.recentTransition.rate*1000)/10,transitionSamples:item.longTransition.contexts,recentTransitionSamples:item.recentTransition.contexts})),
-    sampleSize:all.length,recentSampleSize:recent.length,
-    targetFrequency:Math.round(best.targetFrequency*1000)/10,
-    recentFrequency:Math.round(best.recentFrequency*1000)/10,
-    transitionRate:Math.round(best.longTransition.rate*1000)/10,
-    recentTransitionRate:Math.round(best.recentTransition.rate*1000)/10,
-    transitionSamples:best.longTransition.contexts,
-    recentTransitionSamples:best.recentTransition.contexts,
-    frequencyLift:Math.round(best.frequencyLift*100)/100,
-    transitionLift:Math.round(best.transitionLift*100)/100,
-    strength:best.strength,currentDigit,targetDigit:best.targetDigit
+    digitStats: candidates.slice().sort((a, b) => a.targetDigit - b.targetDigit).map((item) => ({
+      digit: item.targetDigit,
+      baselineFrequency: pct(item.targetFrequency),
+      recentFrequency: pct(item.recentFrequency),
+      frequencyLift: item.frequencyLift,
+      transitionRate: pct(item.longTransition.rate),
+      recentTransitionRate: pct(item.recentTransition.rate),
+      transitionSamples: item.longTransition.contexts,
+      recentTransitionSamples: item.recentTransition.contexts,
+    })),
+    sampleSize: all.length,
+    recentSampleSize: recent.length,
+    targetFrequency: pct(best.targetFrequency),
+    recentFrequency: pct(best.recentFrequency),
+    transitionRate: pct(best.longTransition.rate),
+    recentTransitionRate: pct(best.recentTransition.rate),
+    transitionSamples: best.longTransition.contexts,
+    recentTransitionSamples: best.recentTransition.contexts,
+    frequencyLift: best.frequencyLift,
+    transitionLift: best.transitionLift,
+    strength: best.strength,
+    currentDigit,
+    targetDigit: best.targetDigit,
   };
 }
 
+const MIN_LONG_CONTEXTS = 20;
+const MIN_RECENT_CONTEXTS = 8;
+const MIN_RECENT_FREQUENCY_COUNT = 15;
+
+function qualifies(candidate: Candidate): boolean {
+  if (candidate.longTransition.contexts < MIN_LONG_CONTEXTS
+      || candidate.recentTransition.contexts < MIN_RECENT_CONTEXTS) return false;
+  const longRate = candidate.longTransition.rate;
+  const recentRate = candidate.recentTransition.rate;
+  const transitionShift = candidate.longTransition.contexts >= MIN_LONG_CONTEXTS
+    && candidate.recentTransition.contexts >= MIN_RECENT_CONTEXTS
+    && recentRate >= longRate + 0.15
+    && recentRate >= Math.max(0.2, longRate * 1.5);
+  const frequencyShift = candidate.recentFrequency * 100 >= MIN_RECENT_FREQUENCY_COUNT
+    && candidate.recentFrequency >= candidate.targetFrequency + 0.05
+    && candidate.recentFrequency >= candidate.targetFrequency * 1.25;
+  return transitionShift || frequencyShift;
+}
+
+/** Emit only when the 1,000/100 windows and explicit sample/shift gates qualify. */
 export function evaluateMatches(symbol: string, ticks: Tick[]): Signal | null {
-  const usable=cleanTicks(ticks).slice(-1000);
-  const analysis=analyseDigits(usable);
-  if(!analysis)return null;
-  const rising=analysis.recentFrequency>analysis.targetFrequency*1.12||analysis.recentTransitionRate>analysis.transitionRate*1.12;
-  const elevated=analysis.recentFrequency>=11||analysis.recentTransitionRate>=14;
-  if(analysis.transitionSamples<18||analysis.recentTransitionSamples<3||!rising||!elevated||analysis.strength<12)return null;
-  const latest=usable[usable.length-1];
+  if (!symbol) return null;
+  const all = cleanTicks(ticks).slice(-1000);
+  if (all.length !== 1000) return null;
+  const digits = all.map((tick) => tick.digit!);
+  const currentDigit = digits[digits.length - 1];
+  const winner = makeCandidates(digits)
+    .filter(qualifies)
+    .sort((a, b) => b.strength - a.strength || a.targetDigit - b.targetDigit)[0];
+  if (!winner) return null;
+  const latest = all[all.length - 1];
+  const createdAt = Math.round(latest.epoch * 1000);
   return {
-    id:`${symbol}-MATCH-${analysis.currentDigit}-${analysis.targetDigit}-${latest.epoch}`,
-    symbol,direction:"MATCHES",digit:analysis.targetDigit,reference:latest.quote,
-    createdAt:Date.now(),confidence:analysis.strength,
-    reason:`Digit ${analysis.currentDigit} → ${analysis.targetDigit} · ${analysis.transitionSamples} long-window transitions · recent frequency ${analysis.recentFrequency}% vs ${analysis.targetFrequency}% baseline`,
-    patternMatches:analysis.transitionSamples,repeatWinRate:analysis.strength,status:"OPEN",observedTicks:0,
-    sampleSize:analysis.sampleSize,recentSampleSize:analysis.recentSampleSize,
-    targetFrequency:analysis.targetFrequency,recentFrequency:analysis.recentFrequency,
-    transitionRate:analysis.transitionRate,recentTransitionRate:analysis.recentTransitionRate,
-    recentTransitionSamples:analysis.recentTransitionSamples,
-    frequencyLift:analysis.frequencyLift,transitionLift:analysis.transitionLift
+    id: `${symbol}-MATCH-${currentDigit}-${winner.targetDigit}-${latest.epoch}-${latest.quote}`,
+    symbol,
+    direction: "MATCHES",
+    digit: winner.targetDigit,
+    reference: latest.quote,
+    createdAt,
+    confidence: winner.strength,
+    reason: `Observed ${currentDigit} → ${winner.targetDigit} · ${winner.longTransition.contexts} baseline contexts · ${winner.recentTransition.contexts} recent contexts · screening score only`,
+    patternMatches: winner.longTransition.contexts,
+    status: "OPEN",
+    sampleSize: 1000,
+    recentSampleSize: 100,
+    targetFrequency: pct(winner.targetFrequency),
+    recentFrequency: pct(winner.recentFrequency),
+    transitionRate: pct(winner.longTransition.rate),
+    recentTransitionRate: pct(winner.recentTransition.rate),
+    recentTransitionSamples: winner.recentTransition.contexts,
+    frequencyLift: winner.frequencyLift,
+    transitionLift: winner.transitionLift,
   };
 }
 
-export type ReplaySummary = { trades:number;wins:number;losses:number;winRate:number|null };
-export function replayHistorical(symbol:string,ticks:Tick[]):ReplaySummary {
-  const history=cleanTicks(ticks.filter(t=>t.historical));
-  let wins=0,losses=0,nextIndex=0;
-  for(let i=999;i+1<history.length;i++){
-    if(i<nextIndex)continue;
-    const candidate=evaluateMatches(symbol,history.slice(0,i+1));
-    if(!candidate)continue;
-    if(history[i+1].digit===candidate.digit)wins++;else losses++;
-    nextIndex=i+1;
-  }
-  const trades=wins+losses;
-  return {trades,wins,losses,winRate:trades?Math.round(wins/trades*100):null};
+/** A scanner observation is never an execution outcome. Retire it only on a valid, later live tick from its own market. */
+export function settleOnNextTick(signal: Signal, tickSymbol: string, tick: Tick): Signal {
+  if (signal.status !== "OPEN" || signal.symbol !== tickSymbol || tick.historical
+      || !Number.isFinite(signal.createdAt) || !Number.isFinite(tick.epoch)
+      || tick.epoch * 1000 <= signal.createdAt || !Number.isFinite(tick.quote)
+      || !Number.isInteger(tick.digit) || tick.digit! < 0 || tick.digit! > 9) return signal;
+  return { ...signal, status: "EXPIRED" };
+}
+
+/** Trade-entry freshness guard. Wall-clock future timestamps fail closed. */
+export function isSignalFresh(signal: Signal, now = Date.now(), maxAgeMs = 120_000): boolean {
+  return signal.status === "OPEN" && Number.isFinite(signal.createdAt)
+    && Number.isFinite(now) && Number.isFinite(maxAgeMs) && maxAgeMs > 0
+    && now >= signal.createdAt && now - signal.createdAt <= maxAgeMs;
 }

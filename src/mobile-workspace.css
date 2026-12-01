@@ -594,3 +594,109 @@
 @media (min-width: 768px) {
   .dmatch-mobile-dock { display: none !important; }
 }
+
+
+/* Upper-left workspace drawer shared by desktop and mobile. Keep the scanner as the first destination. */
+.dmatch-workspace .sidebar {
+  display:flex !important;
+  position:fixed !important;
+  inset:env(safe-area-inset-top) auto env(safe-area-inset-bottom) 0 !important;
+  z-index:150 !important;
+  width:min(292px, calc(100vw - 48px)) !important;
+  height:auto !important;
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  margin:0 !important;
+  padding:18px 14px !important;
+  align-items:stretch !important;
+  gap:0 !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+  border:1px solid var(--line) !important;
+  border-left:0 !important;
+  border-radius:0 14px 14px 0 !important;
+  background:var(--panel) !important;
+  transform:translateX(-105%) !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+  transition:transform .22s ease, visibility .22s ease;
+}
+.dmatch-workspace .sidebar.sidebar-open {
+  transform:translateX(0) !important;
+  visibility:visible !important;
+  pointer-events:auto !important;
+  box-shadow:0 18px 54px rgba(0,0,0,.4);
+  transition:transform .22s ease;
+}
+.dmatch-workspace .side-brand {
+  width:100% !important;
+  min-height:42px;
+  padding:0 2px 18px !important;
+  justify-content:flex-start !important;
+}
+.dmatch-workspace .side-brand > div,
+.dmatch-workspace .sidebar .side-label,
+.dmatch-workspace .sidebar .desktop-tool,
+.dmatch-workspace .sidebar .desktop-tool-label {
+  display:block !important;
+}
+.dmatch-workspace .sidebar .desktop-tool { display:flex !important; }
+.dmatch-workspace .side-brand .mobile-close { display:grid !important; flex:none; margin-left:auto; }
+.dmatch-workspace .sidebar > .nav-link {
+  display:flex !important;
+  width:100% !important;
+  min-width:0 !important;
+  min-height:44px !important;
+  height:44px !important;
+  margin:2px 0 !important;
+  padding:0 11px !important;
+  justify-content:flex-start !important;
+  gap:11px !important;
+  border-radius:8px !important;
+  font-size:11px !important;
+  text-align:left !important;
+}
+.dmatch-workspace .sidebar > .nav-link svg { width:17px !important; height:17px !important; flex:none !important; }
+.dmatch-workspace .sidebar .side-label { padding:0 10px 10px !important; }
+.dmatch-workspace .sidebar .side-label-spaced { margin-top:22px !important; }
+.dmatch-workspace .sidebar-bottom {
+  width:100% !important;
+  margin-top:auto !important;
+  padding-top:16px;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  gap:2px !important;
+}
+.dmatch-workspace .sidebar-bottom .nav-link {
+  width:100% !important;
+  min-height:44px !important;
+  height:44px !important;
+  padding:0 11px !important;
+  justify-content:flex-start !important;
+  gap:11px !important;
+  font-size:11px !important;
+}
+.dmatch-workspace .main-area {
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  margin:0 !important;
+}
+.dmatch-workspace .mobile-menu-btn { display:grid !important; flex:none; }
+.dmatch-workspace .scrim {
+  display:block !important;
+  position:fixed !important;
+  inset:0 !important;
+  z-index:140 !important;
+  width:100vw !important;
+  height:100dvh !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:rgba(0,0,0,.56) !important;
+  cursor:default;
+}
+@media (prefers-reduced-motion:reduce) {
+  .dmatch-workspace .sidebar { transition:none !important; }
+}

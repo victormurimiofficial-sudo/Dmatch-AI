@@ -18,6 +18,21 @@ const FALLBACK_MARKETS: Market[] = [
 ];
 
 type Listener = { onState: (s: ConnectionState) => void; onTick: (symbol: string, tick: Tick) => void; onMarkets: (m: Market[]) => void };
+
+/** Convert a Deriv quote to the final displayed decimal digit using pip_size
+ * as the number of decimal places. Missing/invalid precision fails closed. */
+export function lastDisplayedDigit(quote: number, decimalPlaces: number | undefined): number | undefined {
+  if (!Number.isFinite(quote) || !Number.isInteger(decimalPlaces)
+      || decimalPlaces! < 0 || decimalPlaces! > 10) return undefined;
+  const fixed = Math.abs(quote).toFixed(decimalPlaces!);
+  const digit = Number(fixed.at(-1));
+  return Number.isInteger(digit) && digit >= 0 && digit <= 9 ? digit : undefined;
+}
+
+function validDecimalPlaces(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 10
+    ? value : undefined;
+}
 export class DerivFeed {
   private ws: WebSocket | null = null;
   private listeners: Listener;
@@ -29,17 +44,7 @@ export class DerivFeed {
   private discovered = false;
   private pipSizes = new Map<string, number>();
   private digitFor(symbol: string, quote: number, precision?: number): number | undefined {
-    // The current Deriv WebSocket returns pip_size as the number of decimal
-    // places to display (not a price increment such as 0.01).
-    const placesValue = Number.isFinite(precision) ? precision : this.pipSizes.get(symbol);
-    if (placesValue !== undefined && Number.isFinite(placesValue)) {
-      const places = Math.max(0, Math.min(10, Math.round(placesValue)));
-      const fixed = Math.abs(quote).toFixed(places);
-      const decimals = fixed.split(".")[1] ?? "";
-      return decimals.length ? Number(decimals.at(-1)) : Number(fixed.at(-1));
-    }
-    const part = String(Math.abs(quote)).split(".")[1] ?? "";
-    return part ? Number(part.slice(-1)) : undefined;
+    return lastDisplayedDigit(quote, precision ?? this.pipSizes.get(symbol));
   }
   constructor(listeners: Listener) { this.listeners = listeners; }
   connect() {
@@ -90,17 +95,19 @@ export class DerivFeed {
       times.forEach((epoch, i) => {
         const quote = Number(prices[i]);
         const timestamp = Number(epoch);
-        const precision = Number(data.pip_size ?? history.pip_size ?? this.pipSizes.get(symbol));
+        const precision = validDecimalPlaces(data.pip_size) ?? validDecimalPlaces(history.pip_size) ?? this.pipSizes.get(symbol);
         if (!symbol || !Number.isFinite(quote) || !Number.isFinite(timestamp)) return;
-        const pipSize = Number.isFinite(precision) ? precision : undefined;
+        const pipSize = precision;
+        if (pipSize !== undefined) this.pipSizes.set(symbol, pipSize);
         this.listeners.onTick(symbol, { epoch: timestamp, quote, digit: this.digitFor(symbol, quote, pipSize), pipSize, historical: true });
       });
     }
     if (msg === "tick" && data.tick && typeof data.tick === "object") {
       const tick = data.tick as Record<string, unknown>;
       const symbol = String(tick.symbol ?? ""); const quote = Number(tick.quote);
-      const precision = Number(tick.pip_size ?? this.pipSizes.get(symbol));
-      this.listeners.onTick(symbol, { epoch: Number(tick.epoch), quote, digit: this.digitFor(symbol, quote, Number.isFinite(precision) ? precision : undefined), pipSize: Number.isFinite(precision) ? precision : undefined });
+      const precision = validDecimalPlaces(tick.pip_size) ?? this.pipSizes.get(symbol);
+      if (precision !== undefined) this.pipSizes.set(symbol, precision);
+      this.listeners.onTick(symbol, { epoch: Number(tick.epoch), quote, digit: this.digitFor(symbol, quote, precision), pipSize: precision });
     }
   }
   subscribe(symbol: string) { if (this.subscriptions.has(symbol)) return; this.subscriptions.add(symbol); this.send({ ticks_history: symbol, count: 1001, end: "latest", style: "ticks" }); this.send({ ticks: symbol, subscribe: 1 }); }

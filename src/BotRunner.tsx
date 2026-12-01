@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Activity, AlertTriangle, Bot, CheckCircle2, CircleStop, LockKeyhole, Play, ShieldCheck, Wifi, XCircle } from "lucide-react";
 import type { Signal } from "./types";
+import { isSignalFresh } from "./lib/scanner";
+
+// Live ordering stays disabled until feed freshness, proposal timing, and settlement are independently verified.
+const LIVE_EXECUTION_ENABLED = false;
 
 type Props={signal:Signal|null;visible:boolean};
 type Pending={resolve:(value:any)=>void;reject:(error:Error)=>void;timer:number};
@@ -101,8 +105,9 @@ export default function BotRunner({signal,visible}:Props){
   };
 
   const executeSignal=async(target:Signal)=>{
+    if(!LIVE_EXECUTION_ENABLED){setError("Live order placement is disabled pending independent safety verification.");setMessage("No order was sent.");return;}
     if(inFlight.current||!socket.current||socket.current.readyState!==WebSocket.OPEN)return;
-    if(target.status!=="OPEN"||Date.now()-target.createdAt>120000){setError("This signal is older than two minutes. Wait for a fresh Dmatch signal before entering.");return;}
+    if(!isSignalFresh(target)){setError("This signal is expired or stale. Wait for a fresh Dmatch observation.");return;}
     if(activeTrade){setError("Wait for the open contract to settle before another entry.");return;}
     if(tradeCount>=limitsRef.current.maxTrades){setAutoEntry(false);setError("Session trade limit reached. Review your results before restarting.");return;}
     if(sessionPnl<=-limitsRef.current.stopLoss){setAutoEntry(false);setError("Session stop-loss limit reached. Auto-entry has been stopped.");return;}
@@ -114,6 +119,7 @@ export default function BotRunner({signal,visible}:Props){
       const quote=await request({proposal:1,amount,basis:"stake",contract_type:"DIGITMATCH",currency,duration:1,duration_unit:"t",barrier:String(target.digit),underlying_symbol:target.symbol});
       const proposal=quote.proposal;
       if(!proposal?.id||!Number.isFinite(Number(proposal.ask_price)))throw new Error("Deriv did not return a valid Digit Matches proposal.");
+      if(!LIVE_EXECUTION_ENABLED||!isSignalFresh(target))throw new Error("The signal expired while the proposal was pending. No buy was sent.");
       const purchased=await request({buy:String(proposal.id),price:Number(proposal.ask_price)});
       const contract=purchased.buy;
       if(!contract?.contract_id)throw new Error("Deriv did not confirm a purchased contract.");
@@ -139,7 +145,7 @@ export default function BotRunner({signal,visible}:Props){
     <div className="bot-runner-grid">
       <article className="bot-runner-card">
         <div className="bot-card-title"><div><span className="eyebrow">ACCOUNT CONNECTION</span><h2>Deriv authorisation</h2></div><LockKeyhole size={18}/></div>
-        {!connected?<><label>Personal access token</label><input type="password" autoComplete="off" value={token} onChange={e=>setToken(e.target.value)} placeholder="Paste a Deriv token with read + trade scopes"/><div className="bot-two-fields"><div><label>Application ID</label><input value={appId} onChange={e=>setAppId(e.target.value)} inputMode="numeric" placeholder="Deriv App ID"/></div><div><label>Deriv account ID</label><input value={accountId} onChange={e=>setAccountId(e.target.value.toUpperCase())} autoCapitalize="characters" placeholder="e.g. CR… / VRTC…"/></div></div><button className="bot-primary-action" disabled={connecting} onClick={()=>void connect()}>{connecting?"Connecting securely…": "Connect Deriv account"} <Wifi size={16}/></button><small className="bot-security-note">Use a token with read and trade scopes. It is sent only to the protected session endpoint to request a short-lived Deriv WebSocket URL and is not saved in this app.</small></>:<><div className="bot-account-summary"><CheckCircle2 size={19}/><div><b>{accountId}</b><small>{currency} account · authenticated trading session</small></div><button onClick={disconnect}>Disconnect</button></div><div className="bot-balance-row"><span>ACCOUNT BALANCE</span><b>{balance===null?"—":balance.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} {currency}</b></div></>}
+        {!connected?<><label>Personal access token</label><input type="password" autoComplete="off" value={token} onChange={e=>setToken(e.target.value)} disabled={!LIVE_EXECUTION_ENABLED} placeholder="Live trading connection disabled pending safety review"/><div className="bot-two-fields"><div><label>Application ID</label><input value={appId} onChange={e=>setAppId(e.target.value)} inputMode="numeric" placeholder="Deriv App ID"/></div><div><label>Deriv account ID</label><input value={accountId} onChange={e=>setAccountId(e.target.value.toUpperCase())} autoCapitalize="characters" placeholder="e.g. CR… / VRTC…"/></div></div><button className="bot-primary-action" disabled={connecting||!LIVE_EXECUTION_ENABLED} onClick={()=>void connect()}>{!LIVE_EXECUTION_ENABLED?"Live execution disabled":connecting?"Connecting securely…":"Connect Deriv account"} <Wifi size={16}/></button><small className="bot-security-note">Live Deriv account connection and order placement are disabled pending independent safety verification. Do not enter an account token.</small></>:<><div className="bot-account-summary"><CheckCircle2 size={19}/><div><b>{accountId}</b><small>{currency} account · authenticated trading session</small></div><button onClick={disconnect}>Disconnect</button></div><div className="bot-balance-row"><span>ACCOUNT BALANCE</span><b>{balance===null?"—":balance.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} {currency}</b></div></>}
         {error&&<div className="bot-error"><AlertTriangle size={14}/>{error}</div>}
         <div className="bot-status-line"><span className={connected?"live-dot":"idle-dot"}/>{message}</div>
       </article>
@@ -148,9 +154,9 @@ export default function BotRunner({signal,visible}:Props){
         <div className="bot-entry-rule"><span>ENTRY SOURCE</span><b>Dmatch AI qualifying signal</b><small>Uses the exact market and predicted match digit from the shared 1,000 / 100 tick model.</small></div>
         <div className="bot-two-fields"><div><label>Stake per entry ({currency})</label><input type="number" min="0.35" step="0.01" value={stake} onChange={e=>setStake(e.target.value)}/></div><div><label>Maximum trades / session</label><input type="number" min="1" max="100" step="1" value={maxTrades} onChange={e=>setMaxTrades(e.target.value)}/></div></div>
         <label>Stop trading after session loss ({currency})</label><input type="number" min="0.01" step="0.01" value={stopLoss} onChange={e=>setStopLoss(e.target.value)}/>
-        <label className="bot-auto-toggle"><input type="checkbox" checked={autoEntry} onChange={e=>setAutoEntry(e.target.checked)} disabled={!connected||stopReached||tradeLimitReached}/><span><b>Enable automatic entry</b><small>Enter immediately on a new qualifying signal. Manual signals remain available for up to two minutes.</small></span></label>
+        <label className="bot-auto-toggle"><input type="checkbox" checked={autoEntry} onChange={e=>setAutoEntry(e.target.checked)} disabled={!LIVE_EXECUTION_ENABLED||!connected||stopReached||tradeLimitReached}/><span><b>Enable automatic entry</b><small>Live auto-entry is disabled pending independent safety verification.</small></span></label>
         <div className="bot-risk-note"><ShieldCheck size={15}/><span>No martingale. One open contract at a time. Auto-entry stops at your session trade or loss limit. Losses remain possible.</span></div>
-        {signal&&<button className="bot-manual-action" disabled={!connected||!!activeTrade||inFlight.current||signal.status!=="OPEN"} onClick={()=>void executeSignal(signal)}><Play size={15}/> Execute latest signal · {signal.symbol} · MATCH {signal.digit}</button>}
+        {signal&&<button className="bot-manual-action" disabled={!LIVE_EXECUTION_ENABLED||!connected||!!activeTrade||inFlight.current||!isSignalFresh(signal)} onClick={()=>void executeSignal(signal)}><Play size={15}/> Execute latest signal · {signal.symbol} · MATCH {signal.digit}</button>}
       </article>
       <article className="bot-runner-card bot-session-card">
         <div className="bot-card-title"><div><span className="eyebrow">SESSION MONITOR</span><h2>Execution activity</h2></div><Activity size={18}/></div>
