@@ -42,5 +42,10 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "release/full-rebuild-20261201": false
+    }
+  }
 }
