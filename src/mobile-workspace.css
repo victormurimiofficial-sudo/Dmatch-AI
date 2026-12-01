@@ -299,3 +299,298 @@
   .dmatch-workspace .sidebar > .nav-link,
   .dmatch-workspace .sidebar-bottom .nav-link { width:39px !important; height:39px !important; min-height:39px !important; }
 }
+
+
+/* Pixel-Perfect Replica dashboard geometry — adapted to Dmatch's existing routes and data. */
+.dmatch-workspace {
+  --dmatch-rail: 216px;
+  font-family: "Geist", Inter, sans-serif;
+  min-height: 100dvh;
+}
+.dmatch-workspace .sidebar {
+  width: var(--dmatch-rail);
+  padding: 30px 18px 22px;
+  background: var(--panel);
+}
+.dmatch-workspace .main-area {
+  margin-left: var(--dmatch-rail);
+  width: calc(100% - var(--dmatch-rail));
+  min-width: 0;
+}
+.dmatch-workspace .topbar {
+  height: 72px;
+  min-height: 72px;
+  padding: 0 40px;
+  background: var(--panel);
+}
+.dmatch-workspace .content.dmatch-content {
+  width: 100%;
+  max-width: 1280px;
+  padding: 40px 40px 28px;
+}
+.dmatch-workspace .side-brand { padding: 0 4px 42px; }
+.dmatch-workspace .side-brand .brand-image { width: 36px; height: 36px; }
+.dmatch-workspace .side-brand strong { font-size: 17px; }
+.dmatch-workspace .side-label { margin-bottom: 8px; }
+.dmatch-workspace .nav-link {
+  min-height: 44px;
+  height: 44px;
+  border-radius: 7px;
+  gap: 11px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+.dmatch-workspace .nav-link.active {
+  background: color-mix(in srgb, var(--red) 11%, transparent);
+}
+.dmatch-workspace .dmatch-heading {
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+.dmatch-workspace .dmatch-heading h1 {
+  font: 600 32px/1.18 "Geist", sans-serif;
+  letter-spacing: -.045em;
+  margin: 9px 0 7px;
+}
+.dmatch-workspace .dmatch-heading p {
+  font: 400 13px/1.55 "Geist", sans-serif;
+  color: var(--muted);
+}
+.dmatch-workspace .eyebrow,
+.dmatch-workspace .side-label,
+.dmatch-workspace .dmatch-command-kicker,
+.dmatch-workspace .dmatch-analysis-window,
+.dmatch-workspace .dmatch-analysis-metrics span,
+.dmatch-workspace .dmatch-live-digit span,
+.dmatch-workspace .dmatch-focus-metric > span,
+.dmatch-workspace .dmatch-digit-block > span {
+  font-family: "Geist Mono", monospace;
+  letter-spacing: .11em;
+}
+.dmatch-workspace .dmatch-scan-command {
+  border-radius: 9px;
+  padding: 25px 26px;
+  gap: 24px;
+  box-shadow: none;
+}
+.dmatch-workspace .dmatch-command-main h2 {
+  font: 600 25px/1.25 "Geist", sans-serif;
+  letter-spacing: -.04em;
+  margin: 12px 0 8px;
+}
+.dmatch-workspace .dmatch-command-main > p {
+  font: 400 12px/1.7 "Geist", sans-serif;
+  max-width: 610px;
+}
+.dmatch-workspace .dmatch-command-foot { gap: 22px; margin-top: 19px; }
+.dmatch-workspace .dmatch-command-foot > span { font: 400 10px/1.4 "Geist", sans-serif; }
+.dmatch-workspace .dmatch-command-foot b { font: 600 16px "Geist Mono", monospace; }
+.dmatch-workspace .dmatch-live-digit {
+  border-radius: 7px;
+  padding: 12px 15px;
+  margin-top: 18px;
+}
+.dmatch-workspace .dmatch-live-digit b { font: 600 29px/1 "Geist Mono", monospace; }
+.dmatch-workspace .dmatch-command-actions { gap: 11px; }
+.dmatch-workspace .dmatch-start-button {
+  min-height: 46px;
+  border-radius: 7px;
+  font: 600 12px "Geist", sans-serif;
+  padding: 0 18px;
+}
+.dmatch-workspace .dmatch-live-analysis,
+.dmatch-workspace .dmatch-signal-focus,
+.dmatch-workspace .dmatch-chart-panel,
+.dmatch-workspace .dmatch-market-panel,
+.dmatch-workspace .dmatch-history-panel,
+.dmatch-workspace .dmatch-engine-panel {
+  border-radius: 9px;
+  box-shadow: none;
+}
+.dmatch-workspace .dmatch-live-analysis,
+.dmatch-workspace .dmatch-signal-focus { padding: 21px 22px; }
+.dmatch-workspace .dmatch-analysis-head h2,
+.dmatch-workspace .dmatch-focus-heading h2 {
+  font: 550 19px/1.3 "Geist", sans-serif;
+  letter-spacing: -.025em;
+}
+.dmatch-workspace .dmatch-analysis-head p { font: 400 11px/1.5 "Geist", sans-serif; }
+.dmatch-workspace .dmatch-analysis-metrics > div { border-radius: 7px; padding: 12px 13px; }
+.dmatch-workspace .dmatch-analysis-metrics b { font: 550 17px "Geist Mono", monospace; }
+.dmatch-workspace .dmatch-result-black {
+  background: #050606;
+  color: #fff;
+  border: 1px solid #252a27;
+  border-radius: 8px;
+}
+.dmatch-workspace .dmatch-result-black strong {
+  color: #fff;
+  font: 750 clamp(54px, 7vw, 82px)/.95 "Geist", sans-serif;
+  letter-spacing: -.075em;
+}
+.dmatch-workspace .dmatch-chart-panel,
+.dmatch-workspace .dmatch-market-panel,
+.dmatch-workspace .dmatch-history-panel,
+.dmatch-workspace .dmatch-engine-panel { padding: 22px; }
+.dmatch-workspace .panel-header h2 { font: 550 18px "Geist", sans-serif; letter-spacing: -.025em; }
+.dmatch-workspace .app-footer { font: 400 10px "Geist", sans-serif; }
+
+/* Replica breakpoints: 1100px compact desktop, 767px phone/tablet app shell. */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .dmatch-workspace { --dmatch-rail: 185px; }
+  .dmatch-workspace .sidebar { padding: 26px 14px 20px; }
+  .dmatch-workspace .topbar { padding: 0 28px; }
+  .dmatch-workspace .content.dmatch-content { padding: 32px 28px 24px; }
+  .dmatch-workspace .dmatch-heading h1 { font-size: 29px; }
+  .dmatch-workspace .dmatch-scan-command { padding: 21px; }
+}
+@media (max-width: 767px) {
+  html, body, #root { width: 100%; height: 100%; min-height: 100%; }
+  .app-shell.dmatch-workspace {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+  }
+  .dmatch-workspace .sidebar,
+  .dmatch-workspace .scrim { display: none !important; }
+  .dmatch-workspace .main-area {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+  .dmatch-workspace .topbar {
+    display: flex !important;
+    flex: 0 0 calc(64px + env(safe-area-inset-top)) !important;
+    width: 100% !important;
+    height: calc(64px + env(safe-area-inset-top)) !important;
+    min-height: calc(64px + env(safe-area-inset-top)) !important;
+    padding: calc(env(safe-area-inset-top) + 4px) 18px 0 !important;
+    gap: 12px;
+  }
+  .dmatch-workspace .mobile-menu-btn { display: none !important; }
+  .dmatch-workspace .topbar-left { flex: 1 1 auto; min-width: 0; gap: 9px; }
+  .dmatch-workspace .crumb { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dmatch-workspace .topbar-right { gap: 8px; }
+  .dmatch-workspace .content.dmatch-content {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 25px max(20px, env(safe-area-inset-right)) 24px max(20px, env(safe-area-inset-left)) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+  }
+  .dmatch-workspace .content.dmatch-content::-webkit-scrollbar { display: none; }
+  .dmatch-heading { align-items: flex-start !important; gap: 10px !important; margin: 0 0 22px !important; }
+  .dmatch-heading h1 { font-size: 27px !important; line-height: 1.15 !important; margin: 8px 0 6px !important; }
+  .dmatch-heading p { font-size: 12px !important; line-height: 1.55 !important; }
+  .dmatch-feed-state { font-size: 9px !important; }
+  .dmatch-scan-command {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 17px !important;
+    padding: 18px !important;
+    margin-bottom: 13px !important;
+    border-radius: 10px !important;
+  }
+  .dmatch-command-main h2 { font-size: 21px !important; line-height: 1.25 !important; }
+  .dmatch-command-main > p { font-size: 11px !important; line-height: 1.6 !important; }
+  .dmatch-command-foot { display: grid !important; grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 8px !important; }
+  .dmatch-command-foot > span { font-size: 8px !important; }
+  .dmatch-command-foot b { font-size: 14px !important; }
+  .dmatch-live-digit { width: 100%; max-width: 100%; padding: 10px 12px !important; }
+  .dmatch-live-digit b { font-size: 27px !important; }
+  .dmatch-command-actions { display: grid !important; grid-template-columns: minmax(0,1fr) !important; gap: 9px !important; width: 100% !important; min-width: 0 !important; }
+  .dmatch-start-button { width: 100% !important; min-height: 48px !important; font-size: 12px !important; }
+  .dmatch-market-select, .dmatch-market-select select { width: 100% !important; max-width: none !important; min-height: 43px !important; }
+  .dmatch-live-analysis, .dmatch-signal-focus,
+  .dmatch-chart-panel, .dmatch-market-panel,
+  .dmatch-history-panel, .dmatch-engine-panel {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 0 13px !important;
+    padding: 16px !important;
+    border-radius: 10px !important;
+  }
+  .dmatch-analysis-head h2, .dmatch-focus-heading h2 { font-size: 17px !important; }
+  .dmatch-analysis-metrics { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 7px !important; }
+  .dmatch-analysis-metrics > div { padding: 10px !important; }
+  .dmatch-analysis-metrics span { font-size: 7px !important; }
+  .dmatch-analysis-metrics b { font-size: 12px !important; }
+  .dmatch-digit-frequency-grid { grid-template-columns: repeat(5,minmax(0,1fr)) !important; gap: 5px !important; }
+  .dmatch-focus-result { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 9px !important; }
+  .dmatch-focus-market, .dmatch-focus-metric { min-width: 0 !important; }
+  .dmatch-result-black { grid-column: 1 / -1; min-height: 132px; padding: 16px !important; }
+  .dmatch-result-black strong { font-size: 62px !important; }
+  .dmatch-workspace-grid, .dmatch-bottom-grid { grid-template-columns: minmax(0,1fr) !important; gap: 12px !important; }
+  .dmatch-chart-panel .chart-wrap { height: 220px !important; }
+  .dmatch-chart-bottom { flex-direction: column; align-items: stretch; gap: 10px; }
+  .dmatch-chart-bottom .select-wrap, .dmatch-chart-bottom select { width: 100%; max-width: none !important; }
+  .dmatch-mobile-dock {
+    display: grid !important;
+    position: relative !important;
+    flex: 0 0 calc(70px + env(safe-area-inset-bottom)) !important;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    align-items: stretch;
+    gap: 2px;
+    width: 100%;
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb,var(--panel) 96%,transparent);
+    border-top: 1px solid var(--line);
+    z-index: 50;
+  }
+  .dmatch-mobile-dock button {
+    display: flex;
+    min-width: 0;
+    min-height: 48px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 8px;
+    font-weight: 600;
+  }
+  .dmatch-mobile-dock button svg { width: 18px; height: 18px; }
+  .dmatch-mobile-dock button.active {
+    color: var(--red);
+    background: color-mix(in srgb,var(--red) 10%,transparent);
+  }
+  .dmatch-workspace .app-footer { display: none !important; }
+  .help-panel { top: calc(68px + env(safe-area-inset-top)) !important; right: 12px !important; }
+}
+@media (max-width: 390px) {
+  .dmatch-workspace .topbar { padding-left: 13px !important; padding-right: 13px !important; }
+  .dmatch-workspace .content.dmatch-content { padding-left: 13px !important; padding-right: 13px !important; }
+  .dmatch-scan-command, .dmatch-live-analysis, .dmatch-signal-focus,
+  .dmatch-chart-panel, .dmatch-market-panel, .dmatch-history-panel,
+  .dmatch-engine-panel { padding: 13px !important; }
+  .dmatch-command-main h2 { font-size: 19px !important; }
+  .dmatch-mobile-dock { padding-left: 4px; padding-right: 4px; }
+  .dmatch-mobile-dock button { font-size: 7px; }
+}
+@media (min-width: 768px) {
+  .dmatch-mobile-dock { display: none !important; }
+}
