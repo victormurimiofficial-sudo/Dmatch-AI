@@ -700,3 +700,6 @@
 @media (prefers-reduced-motion:reduce) {
   .dmatch-workspace .sidebar { transition:none !important; }
 }
+
+/* The navigation drawer is the single mobile navigation. */
+.dmatch-workspace .dmatch-mobile-dock { display:none !important; }

@@ -93,7 +93,7 @@ function AccessGate({ onUnlock }: { onUnlock: () => void }) {
 
 export default function App() {
   const [loggedIn,setLoggedIn]=useState(false); const [accessGranted,setAccessGranted]=useState(false); const [authChecking,setAuthChecking]=useState(true); const [introComplete,setIntroComplete]=useState(()=>localStorage.getItem("dmatch-intro-v2")==="complete");
-  const [dark,setDark]=useState(()=>localStorage.getItem("dmatch-theme")!=="light");
+  const [dark,setDark]=useState(()=>localStorage.getItem("dmatch-wallet-theme")!=="light");
   const [connection,setConnection]=useState<ConnectionState>("disconnected");
   const [markets,setMarkets]=useState<Market[]>(FALLBACK_MARKETS);
   const [selected,setSelected]=useState("R_100");
@@ -110,7 +110,7 @@ export default function App() {
   const feedRef=useRef<DerivFeed|null>(null); const candleFeedRef=useRef<DerivCandleFeed|null>(null); const tickRef=useRef<Record<string,Tick[]>>({}); const selectedSymbolRef=useRef(selected); const navTriggerRef=useRef<HTMLButtonElement|null>(null);
   const watchSymbols=useMemo(()=>[selected,...markets.map(m=>m.symbol).filter(s=>s!==selected)].slice(0,13),[markets,selected]);
   const signalKeys=useRef(new Set(signals.map(s=>s.id))); const scanningRef=useRef(scanning); const lastSignalAtRef=useRef<Record<string,number>>({}); const openSignalSymbolsRef=useRef(new Set<string>());
-  useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#0b0d10":"#f4f5f7");localStorage.setItem("dmatch-theme",dark?"dark":"light");},[dark]);
+  useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#0b0d10":"#f4f5f7");localStorage.setItem("dmatch-wallet-theme",dark?"dark":"light");},[dark]);
   useEffect(()=>{let alive=true;fetch("/api/session",{credentials:"same-origin"}).then(async r=>({ok:r.ok,data:await r.json()})).then(({ok,data})=>{if(alive&&ok&&data.authenticated){setLoggedIn(true);setAccessGranted(Boolean(data.accessGranted));}}).catch(()=>{}).finally(()=>{if(alive)setAuthChecking(false);});return()=>{alive=false;};},[]);
   useEffect(()=>{if(!navigationOpen)return;const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==="Escape"){setNavigationOpen(false);navTriggerRef.current?.focus();}};window.addEventListener("keydown",closeOnEscape);document.querySelector<HTMLButtonElement>("#workspace-navigation .nav-link")?.focus();return()=>window.removeEventListener("keydown",closeOnEscape);},[navigationOpen]);
   useEffect(()=>{scanningRef.current=scanning;},[scanning]);
