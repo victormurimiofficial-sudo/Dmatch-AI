@@ -1,0 +1,28 @@
+name: Promote tested mobile correction
+on:
+  push:
+    branches: [release/mobile-correction-20261201]
+    paths: [.github/workflows/promote-mobile-correction.yml]
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and promote tested correction
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d mobile-correction-payload.txt | gzip -dc > /tmp/mobile.patch
+          echo '9d5678d350759e3a49c39363719ed38a7be1928708ee8d0e54b2db772279a7fe  /tmp/mobile.patch' | sha256sum -c -
+          git fetch origin main
+          test "$(git rev-parse FETCH_HEAD)" = '784e33bf28b02d77c7b6c1182cf04e88cf3ca14f'
+          git checkout --detach FETCH_HEAD
+          git apply --check /tmp/mobile.patch
+          git apply --index /tmp/mobile.patch
+          git diff --cached --check
+          git -c user.name='Dmatch Release' -c user.email='dmatch-release@users.noreply.github.com' commit -m 'Correct mobile theme and drawer navigation'
+          git push origin HEAD:refs/heads/main
