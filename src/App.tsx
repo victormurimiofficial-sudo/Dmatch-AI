@@ -6,6 +6,7 @@ import { analyseDigits, evaluateMatches, settleOnNextTick } from "./lib/scanner"
 import StrategyAI from "./StrategyAI";
 import BotRunner from "./BotRunner";
 import LiveCandleChart from "./components/LiveCandleChart";
+import SignalEntryCountdown from "./components/SignalEntryCountdown";
 import PublicLanding from "./PublicLanding";
 import type { ConnectionState, Market, Signal, Tick } from "./types";
 
@@ -217,6 +218,7 @@ export default function App() {
         <label className="dmatch-market-label" htmlFor="scan-market">FOCUS MARKET</label><div className="select-wrap dmatch-market-select"><select id="scan-market" value={selected} onChange={e=>setSelected(e.target.value)}>{markets.map(m=><option key={m.symbol} value={m.symbol}>{m.display_name}</option>)}</select><ChevronDown size={15}/></div>
       </div>
     </section>
+    <SignalEntryCountdown signal={pendingEntrySignal} />
     <section className="dmatch-ranked-signals panel" aria-label="Qualified live signal candidates" aria-live="polite">
       <div className="dmatch-ranked-heading"><div><div className="eyebrow">BEST QUALIFIED PATTERN</div><h2>Live market ranking</h2><p>Qualified live observations only · strength ranks patterns, it is not a win probability.</p></div><span className={`dmatch-scan-state ${scanning?"active":""}`}>{scanning?`${qualifiedCandidates.length} QUALIFIED`:"SCAN PAUSED"}</span></div>
       {qualifiedCandidates.length? <>
