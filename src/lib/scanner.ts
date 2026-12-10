@@ -96,12 +96,13 @@ function makeCandidates(digits: number[]): Candidate[] {
 }
 
 /**
- * Describes the most recent 100 of exactly the latest 1,000 valid tick events.
+ * Describes the most recent tick sample (up to 1,000 events). The quick
+ * entry engine below can qualify from the latest 10 ticks independently.
  * Reported rates are empirical counts, not smoothed estimates or forecasts.
  */
 export function analyseDigits(ticks: Tick[]): DigitAnalysis | null {
   const all = cleanTicks(ticks).slice(-1000);
-  if (all.length !== 1000) return null;
+  if (all.length < 10) return null;
   const digits = all.map((tick) => tick.digit!);
   const recent = digits.slice(-100);
   const currentDigit = digits[digits.length - 1];
@@ -190,6 +191,66 @@ export function evaluateMatches(symbol: string, ticks: Tick[]): Signal | null {
   };
 }
 
+/**
+ * Fast one-tick Matches screening from only the latest 10 valid observations.
+ * It looks for a repeated transition out of the current digit: at least two
+ * prior occurrences of the current digit must lead to the same next digit,
+ * with a 2/3 minimum empirical hit rate, and the most recent occurrence must
+ * confirm that same transition. This is a small-sample heuristic, not an edge
+ * or a win-probability estimate.
+ */
+export function evaluateQuickMatches(symbol: string, ticks: Tick[]): Signal | null {
+  if (!symbol) return null;
+  const sample = cleanTicks(ticks).slice(-10);
+  if (sample.length !== 10) return null;
+  const digits = sample.map((tick) => tick.digit!);
+  const currentDigit = digits[digits.length - 1];
+  const outcomes: number[] = [];
+  for (let index = 0; index < digits.length - 1; index += 1) {
+    if (digits[index] === currentDigit) outcomes.push(digits[index + 1]);
+  }
+  if (outcomes.length < 2) return null;
+  const counts = Array.from({ length: 10 }, (_, digit) =>
+    outcomes.reduce((total, outcome) => total + Number(outcome === digit), 0)
+  );
+  const targetDigit = counts
+    .map((hits, digit) => ({ hits, digit }))
+    .sort((a, b) => b.hits - a.hits || a.digit - b.digit)[0]?.digit;
+  if (targetDigit === undefined) return null;
+  const hits = counts[targetDigit];
+  const rate = hits / outcomes.length;
+  const latestContext = outcomes[outcomes.length - 1];
+  if (hits < 2 || rate < 2 / 3 || latestContext !== targetDigit) return null;
+  const latest = sample[sample.length - 1];
+  const createdAt = Math.round(latest.epoch * 1000);
+  const patternKey = `${currentDigit}>${targetDigit}`;
+  const score = Math.min(95, 60 + Math.round(rate * 20) + Math.min(3, outcomes.length - 2) * 5);
+  const targetFrequency = pct(countDigit(digits, targetDigit) / digits.length);
+  const transitionRate = pct(rate);
+  return {
+    id: `${symbol}-QUICK-MATCH-${patternKey}-${latest.epoch}-${latest.quote}`,
+    symbol,
+    direction: "MATCHES",
+    digit: targetDigit,
+    patternKey,
+    reference: latest.quote,
+    createdAt,
+    confidence: score,
+    reason: `Latest 10 ticks · ${currentDigit} → ${targetDigit} · ${hits}/${outcomes.length} repeated transitions · screening score only`,
+    patternMatches: outcomes.length,
+    status: "OPEN",
+    sampleSize: 10,
+    recentSampleSize: 10,
+    targetFrequency,
+    recentFrequency: targetFrequency,
+    transitionRate,
+    recentTransitionRate: transitionRate,
+    recentTransitionSamples: outcomes.length,
+    frequencyLift: null,
+    transitionLift: null,
+  };
+}
+
 /** A scanner observation is never an execution outcome. Retire it only on a valid, later live tick from its own market. */
 export function settleOnNextTick(signal: Signal, tickSymbol: string, tick: Tick): Signal {
   if (signal.status !== "OPEN" || signal.symbol !== tickSymbol || tick.historical
@@ -200,7 +261,7 @@ export function settleOnNextTick(signal: Signal, tickSymbol: string, tick: Tick)
 }
 
 /** Trade-entry freshness guard. Wall-clock future timestamps fail closed. */
-export function isSignalFresh(signal: Signal, now = Date.now(), maxAgeMs = 120_000): boolean {
+export function isSignalFresh(signal: Signal, now = Date.now(), maxAgeMs = 10_000): boolean {
   return signal.status === "OPEN" && Number.isFinite(signal.createdAt)
     && Number.isFinite(now) && Number.isFinite(maxAgeMs) && maxAgeMs > 0
     && now >= signal.createdAt && now - signal.createdAt <= maxAgeMs;
