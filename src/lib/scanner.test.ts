@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyseDigits, evaluateMatches, isSignalFresh, settleOnNextTick } from "./scanner";
+import { analyseDigits, evaluateMatches, evaluateQuickMatches, isSignalFresh, settleOnNextTick } from "./scanner";
 import type { Tick } from "../types";
 
 function digitTicks(digits: number[], historical = false): Tick[] {
@@ -20,8 +20,9 @@ function risingTransitionPattern(): number[] {
 }
 
 describe("rolling digit analysis", () => {
-  it("requires exactly 1,000 valid observations and reports a 100-tick recent window", () => {
-    expect(analyseDigits(digitTicks(Array(999).fill(7)))).toBeNull();
+  it("builds rolling context from 10 or more valid observations", () => {
+    expect(analyseDigits(digitTicks(Array(9).fill(7)))).toBeNull();
+    expect(analyseDigits(digitTicks(Array(10).fill(7)))?.sampleSize).toBe(10);
     const analysis = analyseDigits(digitTicks(risingTransitionPattern()));
     expect(analysis?.sampleSize).toBe(1000);
     expect(analysis?.recentSampleSize).toBe(100);
@@ -52,6 +53,28 @@ describe("rolling digit analysis", () => {
     expect(signal?.confidence).toBe(first?.strength);
     expect(signal!.confidence).toBeLessThan(100);
     expect(signal?.status).toBe("OPEN");
+  });
+
+  it("qualifies a repeated current-to-next transition from only the latest 10 ticks", () => {
+    const ticks = digitTicks([9, 1, 2, 9, 1, 3, 9, 1, 5, 9]);
+    const signal = evaluateQuickMatches("1HZ25V", ticks);
+    expect(signal?.digit).toBe(1);
+    expect(signal?.patternKey).toBe("9>1");
+    expect(signal?.sampleSize).toBe(10);
+    expect(signal?.patternMatches).toBe(3);
+    expect(signal?.reason).toContain("3/3 repeated transitions");
+  });
+
+  it("requires the latest repeated transition to confirm the selected digit", () => {
+    const ticks = digitTicks([9, 1, 2, 9, 4, 5, 9, 1, 3, 9]);
+    expect(evaluateQuickMatches("R_75", ticks)?.digit).toBe(1);
+    const faded = digitTicks([9, 1, 2, 9, 1, 3, 9, 4, 5, 9]);
+    expect(evaluateQuickMatches("R_75", faded)).toBeNull();
+  });
+
+  it("does not invent a quick signal when the latest 10 ticks lack two repeated contexts", () => {
+    expect(evaluateQuickMatches("R_75", digitTicks([9, 1, 2, 9, 3, 4, 9, 5, 6, 9]))).toBeNull();
+    expect(evaluateQuickMatches("R_75", digitTicks([1, 2, 9, 1, 2, 3, 4, 5, 6, 9]))).toBeNull();
   });
 
   it("fails closed for stationary/no-shift observations", () => {
@@ -114,8 +137,8 @@ describe("rolling digit analysis", () => {
 
   it("fails freshness checks for expired, stale, future-dated, or malformed observations", () => {
     const signal = evaluateMatches("R_100", digitTicks(risingTransitionPattern()))!;
-    expect(isSignalFresh(signal, signal.createdAt + 120_000)).toBe(true);
-    expect(isSignalFresh(signal, signal.createdAt + 120_001)).toBe(false);
+    expect(isSignalFresh(signal, signal.createdAt + 10_000)).toBe(true);
+    expect(isSignalFresh(signal, signal.createdAt + 10_001)).toBe(false);
     expect(isSignalFresh({ ...signal, status: "EXPIRED" }, signal.createdAt + 1)).toBe(false);
     expect(isSignalFresh(signal, signal.createdAt - 1)).toBe(false);
     expect(isSignalFresh({ ...signal, createdAt: Number.NaN }, signal.createdAt + 1)).toBe(false);
