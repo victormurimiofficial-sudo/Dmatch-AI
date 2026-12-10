@@ -110,7 +110,7 @@ export class DerivFeed {
       this.listeners.onTick(symbol, { epoch: Number(tick.epoch), quote, digit: this.digitFor(symbol, quote, precision), pipSize: precision });
     }
   }
-  subscribe(symbol: string) { if (this.subscriptions.has(symbol)) return; this.subscriptions.add(symbol); this.send({ ticks_history: symbol, count: 1001, end: "latest", style: "ticks" }); this.send({ ticks: symbol, subscribe: 1 }); }
+  subscribe(symbol: string) { if (this.subscriptions.has(symbol)) return; this.subscriptions.add(symbol); this.send({ ticks_history: symbol, count: 10, end: "latest", style: "ticks" }); this.send({ ticks: symbol, subscribe: 1 }); }
   setSubscriptions(symbols: string[]) {
     this.desiredSubscriptions = new Set([...new Set(symbols)].filter(Boolean));
     if (this.ws?.readyState === WebSocket.OPEN) this.applySubscriptions();
