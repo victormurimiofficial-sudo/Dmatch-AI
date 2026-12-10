@@ -72,7 +72,7 @@ function WelcomeFlow({ onComplete }: { onComplete: () => void }) {
           <svg viewBox="0 0 440 116" preserveAspectRatio="none"><defs><linearGradient id="welcomeChartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#56d6a2" stopOpacity=".28"/><stop offset="100%" stopColor="#56d6a2" stopOpacity="0"/></linearGradient></defs><path d="M0 84 C20 80 22 45 48 55 S79 91 101 67 S132 18 155 42 S187 90 210 61 S244 35 265 51 S295 96 321 56 S354 21 374 39 S411 74 440 17 L440 116 L0 116Z" fill="url(#welcomeChartFill)"/><path d="M0 84 C20 80 22 45 48 55 S79 91 101 67 S132 18 155 42 S187 90 210 61 S244 35 265 51 S295 96 321 56 S354 21 374 39 S411 74 440 17" fill="none" stroke="#56d6a2" strokeWidth="2.5" strokeLinecap="round"/></svg>
         </div>
         <div className="welcome-art-digit-row">{Array.from({length:10},(_,digit)=><span key={digit} className={digit===slide.target?"selected":""}>{digit}</span>)}</div>
-        <div className="welcome-art-footer"><div><small>BASELINE WINDOW</small><b>1,000 TICKS</b></div><div><small>RECENT WINDOW</small><b>100 TICKS</b></div><div className="welcome-art-signal"><small>MODEL OUTPUT</small><b>{slide.target} MATCH</b></div></div>
+        <div className="welcome-art-footer"><div><small>ENTRY WINDOW</small><b>10 TICKS</b></div><div><small>RULE</small><b>REPEATED FLOW</b></div><div className="welcome-art-signal"><small>MODEL OUTPUT</small><b>{slide.target} MATCH</b></div></div>
       </div>
       <div className="welcome-art-glow"/>
     </div>
@@ -134,6 +134,7 @@ export default function App() {
       const allTicks=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch);const history=allTicks.filter(t=>t.historical).slice(-1001);const live=allTicks.filter(t=>!t.historical).slice(-1000);const next=[...history,...live].sort((a,b)=>a.epoch-b.epoch);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
       if(tick.historical)return;
       const candidate=scanningRef.current&&symbol===selectedSymbolRef.current?evaluateQuickMatches(symbol,next):null;
+      if(!candidate)lastSignalPatternRef.current[symbol]="";
       const previousPattern=lastSignalPatternRef.current[symbol];
       if(candidate&&candidate.patternKey!==previousPattern&&!signalKeys.current.has(candidate.id)&&!openSignalSymbolsRef.current.has(symbol)){
         signalKeys.current.add(candidate.id);
