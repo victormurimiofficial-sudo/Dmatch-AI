@@ -20,12 +20,11 @@ The app discovers the supported instruments from Deriv's public market feed and 
 
 ## Scanner
 
-- Uses the last 1,000 valid market ticks as its analysis window and the latest 100 ticks as the short-term window.
-- Compares all ten last-digit frequencies and conditional transitions from the current digit to the next digit (for example, 9 → 1).
-- Tracks baseline frequency, recent frequency, transition rate, short-window transition rate, sample counts and relative frequency lift.
-- A signal is emitted only when the sample and recent-change thresholds qualify; the 5-second entry countdown begins after that signal.
-- Signal outcome observation begins after the entry window, while historical replay is tested separately against the following out-of-sample tick.
-- Model strength is a screening score, not a win probability or guarantee. No prefilled quotes, signals or performance statistics.
+- Quick entry screening reads only the latest 10 valid live ticks; it does not wait for a 1,000- or 2,000-tick download.
+- It looks for repeated transitions from the current digit to the same next digit, requiring at least two matching contexts, a 2/3 minimum observed hit rate, and confirmation by the latest occurrence.
+- The quick rule is a small-sample screening heuristic, not a measured edge, calibrated win probability, or guarantee.
+- The wider rolling digit analysis remains available as context, but it does not block quick signal detection.
+- A scanner observation is distinct from an executed Deriv contract. The app records observations separately from confirmed orders and settlements.
 
 ## Account and workspace access
 
@@ -72,10 +71,10 @@ npm run preview
 ## Live OHLC chart and Strategy AI
 
 - The Markets workspace uses Lightweight Charts with historical and live one-minute OHLC candles from Deriv's public market WebSocket. The chart is interactive and supports touch gestures, zooming and scrolling.
-- Scanner start includes a visible 5–4–3–2–1 entry countdown. The live last quote digit is displayed separately from signal outcomes.
+- Scanner start reads the live tick stream immediately; there is no entry countdown.
 - The mobile workspace keeps its navigation fixed in a compact vertical side rail; the bottom navigation dock is removed. Scanner, Markets, Trade history, Strategy AI and the Digit Match Bot are separate views.
 - DBot XML Studio accepts an existing Deriv Blockly XML file, applies natural-language instructions through a server-side OpenAI request, validates the resulting XML and downloads a separate modified file. It never overwrites the original.
-- The Digit Match Bot uses the same qualified scanner signal, requests a fresh Deriv DIGITMATCH proposal for that exact market and digit, then buys a one-tick contract after the countdown when automatic entry is enabled.
+- The Digit Match Bot uses the latest-10-tick signal, requests a fresh Deriv DIGITMATCH proposal for that exact market and digit, then buys a one-tick contract immediately after proposal validation when automatic entry is enabled.
 - The execution console defaults to auto-entry off and includes a per-session trade cap, session loss stop, one-open-contract limit and no martingale. Deriv personal access tokens are used only to request a short-lived authenticated WebSocket URL and are not persisted by Dmatch.
 
 ### Strategy AI configuration
