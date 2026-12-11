@@ -20,7 +20,7 @@ The app discovers the supported instruments from Deriv's public market feed and 
 
 ## Scanner
 
-- Quick entry screening reads only the latest 10 valid live ticks; it does not wait for a 1,000- or 2,000-tick download.
+- The live scanner loads up to 1,000 historical ticks and evaluates a 1,000-tick baseline against the latest 100-tick regime. Entry screening uses observed transition-rate and frequency shifts with minimum context gates.
 - It looks for repeated transitions from the current digit to the same next digit, requiring at least two matching contexts, a 2/3 minimum observed hit rate, and confirmation by the latest occurrence.
 - The quick rule is a small-sample screening heuristic, not a measured edge, calibrated win probability, or guarantee.
 - The wider rolling digit analysis remains available as context, but it does not block quick signal detection.
@@ -74,7 +74,8 @@ npm run preview
 - Scanner start reads the live tick stream immediately; there is no entry countdown.
 - The mobile workspace keeps its navigation fixed in a compact vertical side rail; the bottom navigation dock is removed. Scanner, Markets, Trade history, Strategy AI and the Digit Match Bot are separate views.
 - DBot XML Studio accepts an existing Deriv Blockly XML file, applies natural-language instructions through a server-side OpenAI request, validates the resulting XML and downloads a separate modified file. It never overwrites the original.
-- The Digit Match Bot uses the latest-10-tick signal, requests a fresh Deriv DIGITMATCH proposal for that exact market and digit, then buys a one-tick contract immediately after proposal validation when automatic entry is enabled.
+- The adaptive transition model uses Bayesian-smoothed next-digit estimates and displays a chronological walk-forward hit rate beside an unconditional-frequency baseline. These are historical diagnostics, not guaranteed forecasts or calibrated win probabilities.
+- The Digit Match Bot requests a fresh Deriv DIGITMATCH proposal for the qualified market and digit, then buys a one-tick contract immediately after proposal validation when automatic entry is enabled; no countdown is used.
 - The execution console defaults to auto-entry off and includes a per-session trade cap, session loss stop, one-open-contract limit and no martingale. Deriv personal access tokens are used only to request a short-lived authenticated WebSocket URL and are not persisted by Dmatch.
 
 ### Strategy AI configuration
