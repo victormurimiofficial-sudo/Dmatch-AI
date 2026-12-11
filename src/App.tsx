@@ -239,26 +239,35 @@ export default function App() {
       <div className="dmatch-analysis-head"><div><div className="eyebrow">LIVE MODEL OBSERVATION</div><h2>Digit behaviour</h2><p>Adaptive transition model · 1,000-tick baseline · latest 100-tick regime · rolling historical validation</p></div><span className="dmatch-analysis-window">{selectedTicks.length>=1000?"MODEL READY · 1,000 TICKS":`BUILDING MODEL · ${selectedTicks.length}/1,000`}</span></div>
       {liveAnalysis ? (
         <>
-          <div className="dmatch-analysis-prediction">
-            <span>STRONGEST CURRENT PATTERN</span>
-            <strong>{liveAnalysis.currentDigit} <i>→</i> {liveAnalysis.targetDigit}</strong>
-            <small>Candidate digit · not an entry until signal rules pass</small>
+          <div className="dmatch-analysis-prediction dmatch-digit-rank-summary">
+            <span>1,000-TICK DIGIT RANKING · NOT A LIVE PREDICTION</span>
+            <strong><i>TOP</i> {liveAnalysis.topDigit} <i>2ND</i> {liveAnalysis.secondDigit} <i>LEAST</i> {liveAnalysis.leastDigit}</strong>
+            <small>Current digit {liveAnalysis.currentDigit} ranks #{liveAnalysis.currentDigitRank} · {liveAnalysis.currentDigitFrequency}% baseline · {liveAnalysis.currentDigitRecentFrequency}% latest 100</small>
           </div>
           <div className="dmatch-analysis-metrics">
-            <div><span>1,000-TICK BASE FREQUENCY</span><b>{liveAnalysis.targetFrequency}%</b></div>
-            <div><span>LATEST 100-TICK FREQUENCY</span><b>{liveAnalysis.recentFrequency}%</b></div>
-            <div><span>OBSERVED TRANSITION</span><b>{liveAnalysis.transitionRate}%</b></div>
-            <div><span>RECENT TRANSITION</span><b>{liveAnalysis.recentTransitionRate}%</b></div>
-            <div><span>FREQUENCY CHANGE</span><b>{liveAnalysis.frequencyLift ?? "—"}×</b></div>
-            <div><span>TRANSITION SAMPLES</span><b>{liveAnalysis.transitionSamples} / {liveAnalysis.recentTransitionSamples}</b></div>
-            <div><span>WALK-FORWARD DIGIT HIT RATE</span><b>{liveAnalysis.walkForwardAccuracy === null ? "Building" : `${liveAnalysis.walkForwardAccuracy}%`}</b></div>
-            <div><span>UNCONDITIONAL BASELINE HIT RATE</span><b>{liveAnalysis.baselineAccuracy === null ? "Building" : `${liveAnalysis.baselineAccuracy}%`}</b></div>
+            <div><span>BASELINE WINDOW</span><b>{liveAnalysis.sampleSize.toLocaleString()} ticks</b></div>
+            <div><span>RECENT WINDOW</span><b>{liveAnalysis.recentSampleSize} ticks</b></div>
+            <div><span>MODEL WALK-FORWARD HIT RATE</span><b>{liveAnalysis.walkForwardAccuracy===null?"Building":`${liveAnalysis.walkForwardAccuracy}%`}</b></div>
+            <div><span>FREQUENCY-ONLY BASELINE</span><b>{liveAnalysis.baselineAccuracy===null?"Building":`${liveAnalysis.baselineAccuracy}%`}</b></div>
           </div>
-          <p className="dmatch-model-note">Walk-forward figures are chronological next-digit replay accuracy, not Deriv contract win rate or a guaranteed forecast. Replay observations: {liveAnalysis.walkForwardSamples}.</p>
-          <div className="dmatch-digit-grid-label"><span>ALL TEN DIGITS · LATEST 100 TICKS</span><small>Green bar = latest 100</small></div>
+          <div className="dmatch-transition-watch">
+            <div className="dmatch-digit-grid-label"><span>WHEN {liveAnalysis.currentDigit} APPEARS · NEXT-DIGIT HISTORY</span><small>Recent vs 1,000-tick baseline</small></div>
+            <div className="dmatch-transition-watch-grid">
+              {liveAnalysis.transitionCandidates.map((item,index)=>(
+                <div className="dmatch-transition-watch-item" key={item.digit}>
+                  <span>#{index+1} NEXT DIGIT</span><b>{liveAnalysis.currentDigit} <i>→</i> {item.digit}</b>
+                  <strong>{item.recentRate}% <small>recent</small></strong>
+                  <small>{item.baselineRate}% baseline · {item.recentHits}/{item.recentSamples} recent · {item.baselineSamples} total contexts</small>
+                  <em>{item.change>=0?"+":""}{item.change} percentage points · {item.lift===null?"—":`${item.lift}×`}</em>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p className="dmatch-model-note">The scanner only creates an entry candidate when the live last digit is a qualified trigger digit and its next-digit transition clears the historical sample and shift checks. Historical movement cannot guarantee the next tick.</p>
+          <div className="dmatch-digit-grid-label"><span>ALL TEN DIGITS · BASELINE VS LATEST 100</span><small>Baseline bar / recent bar</small></div>
           <div className="dmatch-digit-frequency-grid">
             {liveAnalysis.digitStats.map(item => (
-              <div key={item.digit} className={`dmatch-digit-frequency ${item.digit === liveAnalysis.targetDigit ? "focused" : ""}`}>
+              <div key={item.digit} className={`dmatch-digit-frequency ${item.digit === liveAnalysis.topDigit ? "focused" : item.digit === liveAnalysis.secondDigit ? "runner-up" : item.digit === liveAnalysis.leastDigit ? "least" : ""}`}>
                 <div className="dmatch-digit-frequency-top"><b>{item.digit}</b><strong>{item.recentFrequency}%</strong></div>
                 <div className="dmatch-frequency-bars">
                   <i style={{width:`${Math.min(100,item.baselineFrequency*3)}%`}} />
