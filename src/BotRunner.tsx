@@ -120,7 +120,7 @@ export default function BotRunner({signal,visible}:Props){
       const quote=await request({proposal:1,amount,basis:"stake",contract_type:"DIGITMATCH",currency,duration:1,duration_unit:"t",barrier:String(target.digit),underlying_symbol:target.symbol});
       const proposal=quote.proposal;
       if(!proposal?.id||!Number.isFinite(Number(proposal.ask_price)))throw new Error("Deriv did not return a valid Digit Matches proposal.");
-      if(!isSignalFresh(target))throw new Error("The quick signal expired while the proposal was pending. No buy was sent.");
+      if(!isSignalFresh(target))throw new Error("The qualified trigger expired while the Deriv proposal was pending. No buy was sent.");
       const purchased=await request({buy:String(proposal.id),price:Number(proposal.ask_price)});
       const contract=purchased.buy;
       if(!contract?.contract_id)throw new Error("Deriv did not confirm a purchased contract.");
@@ -152,10 +152,10 @@ export default function BotRunner({signal,visible}:Props){
       </article>
       <article className="bot-runner-card">
         <div className="bot-card-title"><div><span className="eyebrow">ENTRY RULES</span><h2>Execution settings</h2></div><Bot size={19}/></div>
-        <div className="bot-entry-rule"><span>ENTRY SOURCE</span><b>Dmatch AI qualifying signal</b><small>Uses the exact market and match digit from the latest-10-tick transition pattern.</small></div>
+        <div className="bot-entry-rule"><span>ENTRY SOURCE</span><b>Dmatch AI qualifying signal</b><small>Uses the 1,000/100-tick digit-rank model and enters only when the live trigger digit has a qualified next-digit transition.</small></div>
         <div className="bot-two-fields"><div><label>Stake per entry ({currency})</label><input type="number" min="0.35" step="0.01" value={stake} onChange={e=>setStake(e.target.value)}/></div><div><label>Maximum trades / session</label><input type="number" min="1" max="100" step="1" value={maxTrades} onChange={e=>setMaxTrades(e.target.value)}/></div></div>
         <label>Stop trading after session loss ({currency})</label><input type="number" min="0.01" step="0.01" value={stopLoss} onChange={e=>setStopLoss(e.target.value)}/>
-        <label className="bot-auto-toggle"><input type="checkbox" checked={autoEntry} onChange={e=>setAutoEntry(e.target.checked)} disabled={!connected||stopReached||tradeLimitReached}/><span><b>Enable automatic entry</b><small>When enabled, each fresh quick signal requests a real Deriv proposal and buys only after Deriv returns a valid price.</small></span></label>
+        <label className="bot-auto-toggle"><input type="checkbox" checked={autoEntry} onChange={e=>setAutoEntry(e.target.checked)} disabled={!connected||stopReached||tradeLimitReached}/><span><b>Enable automatic entry</b><small>When enabled, each qualified trigger requests a fresh Deriv proposal and buys immediately after Deriv returns a valid price.</small></span></label>
         <div className="bot-risk-note"><ShieldCheck size={15}/><span>No martingale. One open contract at a time. Auto-entry stops at your session trade or loss limit. Losses remain possible.</span></div>
         {signal&&<button className="bot-manual-action" disabled={!connected||!!activeTrade||inFlight.current||!isSignalFresh(signal)} onClick={()=>void executeSignal(signal)}><Play size={15}/> Execute latest signal · {signal.symbol} · MATCH {signal.digit}</button>}
       </article>
