@@ -94,7 +94,7 @@ describe("rolling digit analysis", () => {
   it("represents undefined multiplicative lifts instead of infinity", () => {
     const analysis = analyseDigits(digitTicks(Array(1000).fill(7)));
     expect(analysis?.digitStats.find((item) => item.digit === 0)?.frequencyLift).toBeNull();
-    expect(Number.isFinite(analysis?.strength)).toBe(true);
+    expect(Number.isFinite(analysis?.currentDigitFrequency)).toBe(true);
   });
 
   it("retains distinct same-second and identical-price tick events", () => {
