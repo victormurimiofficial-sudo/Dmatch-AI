@@ -17,7 +17,7 @@ const FALLBACK_MARKETS: Market[] = [
   { symbol: "1HZ250V", display_name: "Volatility 250 (1s) Index", market: "synthetic_index", submarket: "random_index" },
 ];
 
-type Listener = { onState: (s: ConnectionState) => void; onTick: (symbol: string, tick: Tick) => void; onMarkets: (m: Market[]) => void };
+type Listener = { onState: (s: ConnectionState) => void; onTick: (symbol: string, tick: Tick) => void; onMarkets: (m: Market[]) => void; onHistoryComplete?: (symbol: string) => void };
 
 /** Convert a Deriv quote to the final displayed decimal digit using pip_size
  * as the number of decimal places. Missing/invalid precision fails closed. */
@@ -101,6 +101,7 @@ export class DerivFeed {
         if (pipSize !== undefined) this.pipSizes.set(symbol, pipSize);
         this.listeners.onTick(symbol, { epoch: timestamp, quote, digit: this.digitFor(symbol, quote, pipSize), pipSize, historical: true });
       });
+      this.listeners.onHistoryComplete?.(symbol);
     }
     if (msg === "tick" && data.tick && typeof data.tick === "object") {
       const tick = data.tick as Record<string, unknown>;
