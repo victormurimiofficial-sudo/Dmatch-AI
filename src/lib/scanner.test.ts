@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyseDigits, evaluateMatches, evaluateQuickMatches, isSignalFresh, settleOnNextTick } from "./scanner";
+import { analyseDigits, evaluateMatches, isSignalFresh, settleOnNextTick } from "./scanner";
 import type { Tick } from "../types";
 
 function digitTicks(digits: number[], historical = false): Tick[] {
@@ -20,13 +20,18 @@ function risingTransitionPattern(): number[] {
 }
 
 describe("rolling digit analysis", () => {
-  it("builds rolling context from 10 or more valid observations", () => {
-    expect(analyseDigits(digitTicks(Array(9).fill(7)))).toBeNull();
-    expect(analyseDigits(digitTicks(Array(10).fill(7)))?.sampleSize).toBe(10);
+  it("waits for the full 1,000-tick model window", () => {
+    expect(analyseDigits(digitTicks(Array(999).fill(7)))).toBeNull();
+    expect(analyseDigits(digitTicks(Array(1000).fill(7)))?.sampleSize).toBe(1000);
     const analysis = analyseDigits(digitTicks(risingTransitionPattern()));
     expect(analysis?.sampleSize).toBe(1000);
     expect(analysis?.recentSampleSize).toBe(100);
     expect(analysis?.digitStats).toHaveLength(10);
+    expect(analysis?.recentSampleSize).toBe(100);
+    expect(analysis?.topDigit).toBeGreaterThanOrEqual(0);
+    expect(analysis?.secondDigit).toBeGreaterThanOrEqual(0);
+    expect(analysis?.leastDigit).toBeGreaterThanOrEqual(0);
+    expect(analysis?.transitionCandidates).toHaveLength(3);
   });
 
   it("reports chronological walk-forward accuracy beside an unconditional baseline", () => {
@@ -54,37 +59,30 @@ describe("rolling digit analysis", () => {
     const second = analyseDigits(ticks);
     expect(first).toEqual(second);
     expect(first?.currentDigit).toBe(9);
-    expect(first?.targetDigit).toBe(1);
-    expect(first?.strength).toBeGreaterThan(0);
+    expect(first?.currentDigit).toBe(9);
+    expect(first?.transitionCandidates[0]?.digit).toBe(1);
     const signal = evaluateMatches("R_100", ticks);
     expect(signal?.direction).toBe("MATCHES");
     expect(signal?.digit).toBe(1);
-    expect(signal?.confidence).toBe(first?.strength);
-    expect(signal!.confidence).toBeLessThan(100);
+    expect(signal?.patternKey).toBe("9>1");
+    expect(signal?.confidence).toBeGreaterThan(0);
+    expect(signal!.confidence).toBeLessThanOrEqual(99);
     expect(signal?.status).toBe("OPEN");
     expect(signal?.reason).toContain("Bayesian-smoothed");
   });
 
-  it("qualifies a repeated current-to-next transition from only the latest 10 ticks", () => {
-    const ticks = digitTicks([9, 1, 2, 9, 1, 3, 9, 1, 5, 9]);
-    const signal = evaluateQuickMatches("1HZ25V", ticks);
-    expect(signal?.digit).toBe(1);
+  it("does not enter until a 1,000-tick source-to-target transition qualifies", () => {
+    const ticks = digitTicks(risingTransitionPattern());
+    const signal = evaluateMatches("1HZ25V", ticks);
     expect(signal?.patternKey).toBe("9>1");
-    expect(signal?.sampleSize).toBe(10);
-    expect(signal?.patternMatches).toBe(3);
-    expect(signal?.reason).toContain("3/3 repeated transitions");
+    expect(signal?.digit).toBe(1);
+    expect(signal?.sampleSize).toBe(1000);
+    expect(signal?.reason).toContain("recent transition");
   });
 
-  it("requires the latest repeated transition to confirm the selected digit", () => {
-    const ticks = digitTicks([9, 1, 2, 9, 4, 5, 9, 1, 3, 9]);
-    expect(evaluateQuickMatches("R_75", ticks)?.digit).toBe(1);
-    const faded = digitTicks([9, 1, 2, 9, 1, 3, 9, 4, 5, 9]);
-    expect(evaluateQuickMatches("R_75", faded)).toBeNull();
-  });
-
-  it("does not invent a quick signal when the latest 10 ticks lack two repeated contexts", () => {
-    expect(evaluateQuickMatches("R_75", digitTicks([9, 1, 2, 9, 3, 4, 9, 5, 6, 9]))).toBeNull();
-    expect(evaluateQuickMatches("R_75", digitTicks([1, 2, 9, 1, 2, 3, 4, 5, 6, 9]))).toBeNull();
+  it("does not issue a signal on every tick for an unqualified transition", () => {
+    const randomLike = digitTicks(Array.from({length:1000},(_,index)=>index%10));
+    expect(evaluateMatches("R_100",randomLike)).toBeNull();
   });
 
   it("fails closed for stationary/no-shift observations", () => {
