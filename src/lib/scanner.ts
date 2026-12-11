@@ -26,6 +26,9 @@ export type DigitAnalysis = {
   strength: number;
   currentDigit: number;
   targetDigit: number;
+  walkForwardAccuracy: number | null;
+  baselineAccuracy: number | null;
+  walkForwardSamples: number;
 };
 
 type TransitionStats = { contexts: number; hits: number; rate: number };
@@ -75,6 +78,43 @@ function ratio(recent: number, baseline: number): number | null {
   return baseline > 0 ? Math.round((recent / baseline) * 100) / 100 : null;
 }
 
+function walkForwardValidation(digits: number[]): { model: number | null; baseline: number | null; samples: number } {
+  if (digits.length < 120) return { model: null, baseline: null, samples: 0 };
+  const start = Math.max(100, digits.length - 200);
+  let modelHits = 0;
+  let baselineHits = 0;
+  let samples = 0;
+  for (let index = start; index < digits.length; index += 1) {
+    const history = digits.slice(Math.max(0, index - 500), index);
+    if (history.length < 100) continue;
+    const current = digits[index];
+    const globalCounts = Array.from({ length: 10 }, (_, digit) => countDigit(history, digit));
+    const total = history.length;
+    const globalRates = globalCounts.map((count) => count / total);
+    const transitions = Array.from({ length: 10 }, () => 0);
+    let contexts = 0;
+    for (let i = 0; i < history.length - 1; i += 1) {
+      if (history[i] === current) {
+        contexts += 1;
+        transitions[history[i + 1]] += 1;
+      }
+    }
+    const posterior = transitions.map((hits, digit) => (hits + 2 * globalRates[digit]) / (contexts + 2));
+    const modelPrediction = posterior.reduce((best, value, digit) =>
+      value > posterior[best] ? digit : best, 0);
+    const baselinePrediction = globalCounts.reduce((best, value, digit) =>
+      value > globalCounts[best] ? digit : best, 0);
+    if (modelPrediction === digits[index + 1]) modelHits += 1;
+    if (baselinePrediction === digits[index + 1]) baselineHits += 1;
+    samples += 1;
+  }
+  return samples ? {
+    model: pct(modelHits / samples),
+    baseline: pct(baselineHits / samples),
+    samples,
+  } : { model: null, baseline: null, samples: 0 };
+}
+
 function makeCandidates(digits: number[]): Candidate[] {
   const recent = digits.slice(-100);
   const currentDigit = digits[digits.length - 1];
@@ -109,6 +149,7 @@ export function analyseDigits(ticks: Tick[]): DigitAnalysis | null {
   const candidates = makeCandidates(digits);
   const best = candidates.slice().sort((a, b) => b.strength - a.strength || a.targetDigit - b.targetDigit)[0];
   if (!best) return null;
+  const validation = walkForwardValidation(digits);
   return {
     digitStats: candidates.slice().sort((a, b) => a.targetDigit - b.targetDigit).map((item) => ({
       digit: item.targetDigit,
@@ -133,6 +174,9 @@ export function analyseDigits(ticks: Tick[]): DigitAnalysis | null {
     strength: best.strength,
     currentDigit,
     targetDigit: best.targetDigit,
+    walkForwardAccuracy: validation.model,
+    baselineAccuracy: validation.baseline,
+    walkForwardSamples: validation.samples,
   };
 }
 
