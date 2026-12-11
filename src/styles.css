@@ -1498,3 +1498,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
 @media (prefers-reduced-motion:reduce) {
   .dmatch-workspace *, .dmatch-workspace *::before, .dmatch-workspace *::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; animation-iteration-count:1!important; }
 }
+
+/* Ranked digit momentum and transition watch */
+.dmatch-digit-rank-summary{align-items:flex-start;flex-wrap:wrap}
+.dmatch-digit-rank-summary>span{width:100%}
+.dmatch-digit-rank-summary strong{display:flex;align-items:center;gap:12px;color:var(--text);font-size:clamp(18px,2vw,25px)}
+.dmatch-digit-rank-summary strong i{font:600 8px 'DM Mono';font-style:normal;letter-spacing:.08em;color:var(--muted)}
+.dmatch-digit-rank-summary small{margin-left:auto}
+.dmatch-transition-watch{margin-top:14px}
+.dmatch-transition-watch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dmatch-transition-watch-item{display:grid;gap:6px;min-width:0;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+.dmatch-transition-watch-item>span{font:500 7px 'DM Mono';letter-spacing:.08em;color:var(--muted)}
+.dmatch-transition-watch-item>b{font:700 19px 'DM Mono';color:var(--text)}
+.dmatch-transition-watch-item>b i{font-style:normal;color:var(--muted);padding:0 4px}
+.dmatch-transition-watch-item>strong{font:700 15px 'DM Mono';color:var(--wallet-accent,var(--text))}
+.dmatch-transition-watch-item>strong small{font:500 8px 'DM Mono';color:var(--muted)}
+.dmatch-transition-watch-item>small{font:500 7px/1.5 'DM Mono';color:var(--muted)}
+.dmatch-transition-watch-item>em{font:600 8px 'DM Mono';font-style:normal;color:var(--wallet-accent-strong,var(--text))}
+.dmatch-digit-frequency.runner-up{border-color:color-mix(in srgb,var(--muted) 55%,var(--line))}
+.dmatch-digit-frequency.least{opacity:.72}
+@media(max-width:640px){
+ .dmatch-transition-watch-grid{grid-template-columns:1fr}
+ .dmatch-transition-watch-item{grid-template-columns:1fr 1fr;align-items:center}
+ .dmatch-transition-watch-item>span,.dmatch-transition-watch-item>small{grid-column:1/-1}
+ .dmatch-transition-watch-item>b{font-size:17px}
+ .dmatch-digit-rank-summary small{width:100%;margin-left:0;text-align:left}
+}
