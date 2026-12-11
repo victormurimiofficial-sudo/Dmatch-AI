@@ -40,6 +40,8 @@ type Candidate = {
   recentFrequency: number;
   frequencyLift: number | null;
   transitionLift: number | null;
+  longPosteriorRate: number;
+  recentPosteriorRate: number;
   strength: number;
 };
 
@@ -125,13 +127,20 @@ function makeCandidates(digits: number[]): Candidate[] {
     const recentFrequency = countDigit(recent, targetDigit) / recent.length;
     const frequencyLift = ratio(recentFrequency, targetFrequency);
     const transitionLift = ratio(recentTransition.rate, longTransition.rate);
-    // This bounded score only ranks observed differences. It is not calibrated
-    // and must never be presented as a chance of winning or expected return.
-    const rawScore = Math.max(0, recentTransition.rate - longTransition.rate) * 60
+    // Empirical-Bayes smoothing shrinks sparse transition rates toward each
+    // window's unconditional digit frequency instead of trusting tiny samples.
+    const priorWeight = 2;
+    const longPosteriorRate = (longTransition.hits + priorWeight * targetFrequency)
+      / (longTransition.contexts + priorWeight);
+    const recentPosteriorRate = (recentTransition.hits + priorWeight * recentFrequency)
+      / (recentTransition.contexts + priorWeight);
+    // This bounded score ranks posterior shifts; it is not a win probability.
+    const rawScore = Math.max(0, recentPosteriorRate - longPosteriorRate) * 60
       + Math.max(0, recentFrequency - targetFrequency) * 40;
     const strength = Math.round(Math.min(100, rawScore));
     return { targetDigit, longTransition, recentTransition, targetFrequency,
-      recentFrequency, frequencyLift, transitionLift, strength };
+      recentFrequency, frequencyLift, transitionLift, longPosteriorRate,
+      recentPosteriorRate, strength };
   });
 }
 
@@ -187,12 +196,12 @@ const MIN_RECENT_FREQUENCY_COUNT = 15;
 function qualifies(candidate: Candidate): boolean {
   if (candidate.longTransition.contexts < MIN_LONG_CONTEXTS
       || candidate.recentTransition.contexts < MIN_RECENT_CONTEXTS) return false;
-  const longRate = candidate.longTransition.rate;
-  const recentRate = candidate.recentTransition.rate;
+  const longRate = candidate.longPosteriorRate;
+  const recentRate = candidate.recentPosteriorRate;
   const transitionShift = candidate.longTransition.contexts >= MIN_LONG_CONTEXTS
     && candidate.recentTransition.contexts >= MIN_RECENT_CONTEXTS
-    && recentRate >= longRate + 0.15
-    && recentRate >= Math.max(0.2, longRate * 1.5);
+    && recentRate >= longRate + 0.10
+    && recentRate >= Math.max(0.18, longRate * 1.35);
   const frequencyShift = candidate.recentFrequency * 100 >= MIN_RECENT_FREQUENCY_COUNT
     && candidate.recentFrequency >= candidate.targetFrequency + 0.05
     && candidate.recentFrequency >= candidate.targetFrequency * 1.25;
@@ -220,7 +229,7 @@ export function evaluateMatches(symbol: string, ticks: Tick[]): Signal | null {
     reference: latest.quote,
     createdAt,
     confidence: winner.strength,
-    reason: `Observed ${currentDigit} → ${winner.targetDigit} · ${winner.longTransition.contexts} baseline contexts · ${winner.recentTransition.contexts} recent contexts · screening score only`,
+    reason: `Bayesian-smoothed ${currentDigit} → ${winner.targetDigit} · recent transition estimate ${pct(winner.recentPosteriorRate)}% vs ${pct(winner.longPosteriorRate)}% baseline · ${winner.longTransition.contexts} baseline contexts · ${winner.recentTransition.contexts} recent contexts · screening score only`,
     patternMatches: winner.longTransition.contexts,
     status: "OPEN",
     sampleSize: 1000,
