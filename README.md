@@ -23,7 +23,7 @@ The app discovers the supported instruments from Deriv's public market feed and 
 - The live scanner loads up to 1,000 historical ticks and evaluates a 1,000-tick baseline against the latest 100-tick regime. Entry screening uses observed transition-rate and frequency shifts with minimum context gates.
 - It looks for repeated transitions from the current digit to the same next digit, requiring at least two matching contexts, a 2/3 minimum observed hit rate, and confirmation by the latest occurrence.
 - The quick rule is a small-sample screening heuristic, not a measured edge, calibrated win probability, or guarantee.
-- The wider rolling digit analysis remains available as context, but it does not block quick signal detection.
+- Entry screening uses the 1,000-tick digit ranking and next-digit transition matrix, comparing the latest 100 ticks against the full baseline. It only triggers when the current live digit is a source with enough historical contexts and a material recent transition-rate increase.
 - A scanner observation is distinct from an executed Deriv contract. The app records observations separately from confirmed orders and settlements.
 
 ## Account and workspace access
