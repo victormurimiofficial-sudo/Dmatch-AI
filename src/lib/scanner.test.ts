@@ -62,6 +62,7 @@ describe("rolling digit analysis", () => {
     expect(signal?.confidence).toBe(first?.strength);
     expect(signal!.confidence).toBeLessThan(100);
     expect(signal?.status).toBe("OPEN");
+    expect(signal?.reason).toContain("Bayesian-smoothed");
   });
 
   it("qualifies a repeated current-to-next transition from only the latest 10 ticks", () => {
