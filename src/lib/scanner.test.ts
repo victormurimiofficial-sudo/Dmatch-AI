@@ -29,6 +29,15 @@ describe("rolling digit analysis", () => {
     expect(analysis?.digitStats).toHaveLength(10);
   });
 
+  it("reports chronological walk-forward accuracy beside an unconditional baseline", () => {
+    const analysis = analyseDigits(digitTicks(risingTransitionPattern()));
+    expect(analysis?.walkForwardSamples).toBeGreaterThan(100);
+    expect(Number.isFinite(analysis?.walkForwardAccuracy)).toBe(true);
+    expect(Number.isFinite(analysis?.baselineAccuracy)).toBe(true);
+    expect(analysis?.walkForwardAccuracy).toBeGreaterThanOrEqual(0);
+    expect(analysis?.walkForwardAccuracy).toBeLessThanOrEqual(100);
+  });
+
   it("uses empirical conditional counts with no smoothing", () => {
     const digits = Array.from({ length: 1000 }, (_, index) => index % 10);
     const analysis = analyseDigits(digitTicks(digits));
