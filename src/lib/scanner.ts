@@ -84,7 +84,7 @@ function walkForwardValidation(digits: number[]): { model: number | null; baseli
   let modelHits = 0;
   let baselineHits = 0;
   let samples = 0;
-  for (let index = start; index < digits.length; index += 1) {
+  for (let index = start; index < digits.length - 1; index += 1) {
     const history = digits.slice(Math.max(0, index - 500), index);
     if (history.length < 100) continue;
     const current = digits[index];
