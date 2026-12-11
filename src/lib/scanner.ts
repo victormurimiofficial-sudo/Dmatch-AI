@@ -136,9 +136,9 @@ function makeCandidates(digits: number[]): Candidate[] {
 }
 
 /**
- * Describes the most recent tick sample (up to 1,000 events). The quick
- * entry engine below can qualify from the latest 10 ticks independently.
- * Reported rates are empirical counts, not smoothed estimates or forecasts.
+ * Describes the most recent tick sample (up to 1,000 events). Entry qualification
+ * requires the full 1,000-tick window and compares it with the latest 100 ticks.
+ * Reported rates are empirical counts, not calibrated win probabilities.
  */
 export function analyseDigits(ticks: Tick[]): DigitAnalysis | null {
   const all = cleanTicks(ticks).slice(-1000);
