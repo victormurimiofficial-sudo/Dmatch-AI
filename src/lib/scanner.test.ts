@@ -68,7 +68,7 @@ describe("rolling digit analysis", () => {
     expect(signal?.confidence).toBeGreaterThan(0);
     expect(signal!.confidence).toBeLessThanOrEqual(99);
     expect(signal?.status).toBe("OPEN");
-    expect(signal?.reason).toContain("Bayesian-smoothed");
+    expect(signal?.reason).toContain("recent transition");
   });
 
   it("does not enter until a 1,000-tick source-to-target transition qualifies", () => {
