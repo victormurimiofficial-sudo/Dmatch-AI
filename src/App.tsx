@@ -129,10 +129,11 @@ export default function App() {
   useEffect(()=>{openSignalSymbolsRef.current=new Set(signals.filter(s=>s.status==="OPEN").map(s=>s.symbol));},[signals]);
   useEffect(()=>{
     if(!loggedIn||!accessGranted)return;
-    const feed=new DerivFeed({onState:setConnection,onMarkets:setMarkets,onTick:(symbol,tick)=>{
+    const feed=new DerivFeed({onState:setConnection,onMarkets:setMarkets,onHistoryComplete:()=>setTicks({...tickRef.current}),onTick:(symbol,tick)=>{
       if(!Number.isFinite(tick.quote)||!Number.isFinite(tick.epoch))return;
-      const allTicks=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch);const history=allTicks.filter(t=>t.historical).slice(-1001);const live=allTicks.filter(t=>!t.historical).slice(-1000);const next=[...history,...live].sort((a,b)=>a.epoch-b.epoch);tickRef.current={...tickRef.current,[symbol]:next};setTicks({...tickRef.current});
+      const allTicks=[...(tickRef.current[symbol]??[]),tick].sort((a,b)=>a.epoch-b.epoch);const history=allTicks.filter(t=>t.historical).slice(-1001);const live=allTicks.filter(t=>!t.historical).slice(-1000);const next=[...history,...live].sort((a,b)=>a.epoch-b.epoch);tickRef.current={...tickRef.current,[symbol]:next};
       if(tick.historical)return;
+      setTicks({...tickRef.current});
       const candidate=scanningRef.current&&symbol===selectedSymbolRef.current?evaluateMatches(symbol,next):null;
       if(!candidate)lastSignalPatternRef.current[symbol]="";
       const previousPattern=lastSignalPatternRef.current[symbol];
